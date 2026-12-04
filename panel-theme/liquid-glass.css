@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Liquid Glass — Reviactyl panel theme (v6)
+   Apple-inspired glassmorphism, surgical selectors, real icons via Lucide.
+   Respects prefers-reduced-motion. Mobile-first.
+   ========================================================================== */
+
+:root {
+  /* ---- Liquid Glass palette (light) ---- */
+  --lg-canvas: #F2F2F7;
+  --lg-surface: rgba(255,255,255,0.55);
+  --lg-surface-strong: rgba(255,255,255,0.78);
+  --lg-glass: rgba(255,255,255,0.34);
+  --lg-glass-strong: rgba(255,255,255,0.62);
+  --lg-glass-border: rgba(0,0,0,0.08);
+  --lg-glass-highlight: rgba(255,255,255,0.75);
+  --lg-glass-shadow: 0 8px 32px -8px rgba(0,0,0,0.12), 0 2px 6px -2px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6);
+  --lg-ink: #1C1C1E;
+  --lg-ink-soft: #3A3A3C;
+  --lg-ink-mute: #636366;
+  --lg-accent: #007AFF;
+  --lg-accent-ink: #FFFFFF;
+  --lg-accent-soft: rgba(0,122,255,0.12);
+  --lg-success: #34C759;
+  --lg-warn: #FF9500;
+  --lg-danger: #FF3B30;
+  --lg-info: #5AC8FA;
+
+  /* spacing scale (4px base) */
+  --lg-1: 4px; --lg-2: 8px; --lg-3: 12px; --lg-4: 16px; --lg-5: 20px;
+  --lg-6: 24px; --lg-8: 32px; --lg-10: 40px; --lg-12: 48px; --lg-16: 64px;
+  --lg-section: clamp(2rem, 6vw, 5rem);
+  --lg-gutter: clamp(1rem, 3vw, 2rem);
+
+  /* type */
+  --lg-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --lg-font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --lg-track-tight: -0.022em;
+  --lg-track-normal: 0em;
+  --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-dur: 220ms;
+}
+
+.dark, [data-theme="dark"], body.lg-dark {
+  --lg-canvas: #0A0A0F;
+  --lg-surface: rgba(28,28,40,0.6);
+  --lg-surface-strong: rgba(40,40,56,0.82);
+  --lg-glass: rgba(30,30,46,0.42);
+  --lg-glass-strong: rgba(44,44,62,0.68);
+  --lg-glass-border: rgba(255,255,255,0.10);
+  --lg-glass-highlight: rgba(255,255,255,0.16);
+  --lg-glass-shadow: 0 8px 32px -8px rgba(0,0,0,0.5), 0 2px 6px -2px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.10);
+  --lg-ink: #F5F5F7;
+  --lg-ink-soft: #D1D1D6;
+  --lg-ink-mute: #8E8E93;
+  --lg-accent: #0A84FF;
+  --lg-accent-soft: rgba(10,132,255,0.16);
+}
+
+/* ---- Base ---- */
+html, body {
+  font-family: var(--lg-font);
+  background: var(--lg-canvas);
+  color: var(--lg-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: var(--lg-track-tight);
+  text-wrap: balance;
+  font-weight: 600;
+}
+p, li { text-wrap: pretty; }
+
+/* ---- Mesh background (login + auth pages) ---- */
+.lg-mesh {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.lg-mesh::before, .lg-mesh::after {
+  content: ""; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55;
+  animation: lg-drift 24s ease-in-out infinite alternate;
+}
+.lg-mesh::before {
+  width: 60vmax; height: 60vmax; top: -20vmax; left: -10vmax;
+  background: radial-gradient(circle, rgba(0,122,255,0.35), transparent 60%);
+}
+.lg-mesh::after {
+  width: 55vmax; height: 55vmax; bottom: -20vmax; right: -15vmax;
+  background: radial-gradient(circle, rgba(175,82,222,0.30), transparent 60%);
+  animation-delay: -12s;
+}
+@keyframes lg-drift { from { transform: translate(0,0) scale(1); } to { transform: translate(4%,3%) scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-mesh::before, .lg-mesh::after { animation: none; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ---- Glass surfaces (surgical) ---- */
+.lg-glass {
+  background: var(--lg-glass) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  box-shadow: var(--lg-glass-shadow);
+  border-radius: 16px;
+}
+.lg-glass-strong {
+  background: var(--lg-glass-strong) !important;
+  backdrop-filter: blur(36px) saturate(200%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  box-shadow: var(--lg-glass-shadow);
+  border-radius: 20px;
+}
+
+/* Reviactyl panels/cards/modals/dropdowns */
+[class*="rounded-ui"][class*="bg-gray-900"],
+[class*="rounded-ui"][class*="bg-neutral-900"],
+[class*="rounded-ui"][class*="bg-zinc-900"],
+[class*="rounded-ui"][class*="bg-slate-900"] {
+  background: var(--lg-glass) !important;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  box-shadow: var(--lg-glass-shadow);
+  border-radius: 16px;
+}
+[class*="rounded"][class*="shadow"][class*="bg-gray-800"],
+[class*="rounded"][class*="bg-gray-800"][class*="border"] {
+  background: var(--lg-glass) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+}
+
+/* Modals / dialogs / popovers / dropdowns */
+[role="dialog"], [role="menu"], [role="listbox"], [data-headlessui-state],
+[class*="modal"], [class*="Modal"], [class*="popover"], [class*="dropdown"] {
+  background: var(--lg-glass-strong) !important;
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  box-shadow: var(--lg-glass-shadow);
+  border-radius: 20px;
+}
+
+/* Sidebar & topbar */
+nav, aside, header[class*="border"], [class*="sidebar"], [class*="Sidebar"],
+[class*="topbar"], [class*="TopBar"], [class*="navbar"], [class*="Navbar"] {
+  background: var(--lg-glass) !important;
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border-color: var(--lg-glass-border) !important;
+}
+
+/* ---- Inputs (glass fields) ---- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea, select {
+  background: var(--lg-glass) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  border-radius: 12px !important;
+  color: var(--lg-ink) !important;
+  box-shadow: inset 0 1px 0 var(--lg-glass-highlight);
+  transition: border-color var(--lg-dur) var(--lg-ease), box-shadow var(--lg-dur) var(--lg-ease), background var(--lg-dur) var(--lg-ease);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--lg-accent) !important;
+  box-shadow: 0 0 0 3px var(--lg-accent-soft), inset 0 1px 0 var(--lg-glass-highlight) !important;
+  outline: none !important;
+}
+input::placeholder, textarea::placeholder { color: var(--lg-ink-mute) !important; }
+
+/* ---- Buttons: keep color, add glass sheen ---- */
+button, a[role="button"], [class*="btn"], [class*="Button"] {
+  transition: transform var(--lg-dur) var(--lg-spring), box-shadow var(--lg-dur) var(--lg-ease), filter var(--lg-dur) var(--lg-ease);
+}
+button:active, a[role="button"]:active { transform: scale(0.97); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--lg-accent); outline-offset: 2px; border-radius: 8px; }
+
+/* neutral/secondary buttons get glass */
+button:not([class*="bg-reviactyl"]):not([class*="bg-danger"]):not([class*="bg-success"]):not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-green"]):not([class*="bg-blue"]):not([class*="bg-amber"]) {
+  background: var(--lg-glass) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--lg-glass-highlight);
+  color: var(--lg-ink) !important;
+}
+button:not([class*="bg-reviactyl"]):not([class*="bg-danger"]):not([class*="bg-success"]):not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-green"]):not([class*="bg-blue"]):not([class*="bg-amber"]):hover {
+  background: var(--lg-glass-strong) !important;
+  transform: translateY(-1px);
+}
+
+/* primary/colored buttons: gradient + glow */
+button[class*="bg-reviactyl"], a[class*="bg-reviactyl"], [class*="bg-primary"] {
+  background: linear-gradient(135deg, var(--lg-accent), #0051D5) !important;
+  color: var(--lg-accent-ink) !important;
+  border: none !important;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--lg-accent) 60%, transparent), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+button[class*="bg-reviactyl"]:hover, a[class*="bg-reviactyl"]:hover {
+  filter: brightness(1.08); transform: translateY(-1px);
+}
+button[class*="bg-danger"], [class*="bg-red"] {
+  background: linear-gradient(135deg, var(--lg-danger), #C0392B) !important;
+  color: #fff !important; border: none !important;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--lg-danger) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+button[class*="bg-success"], [class*="bg-green"] {
+  background: linear-gradient(135deg, var(--lg-success), #27AE60) !important;
+  color: #fff !important; border: none !important;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--lg-success) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+/* ---- Tables ---- */
+table { border-collapse: separate; border-spacing: 0; }
+thead th { color: var(--lg-ink-mute) !important; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.72rem; }
+tbody tr { transition: background var(--lg-dur) var(--lg-ease); }
+tbody tr:hover { background: var(--lg-accent-soft) !important; }
+
+/* ---- Badges / pills ---- */
+[class*="badge"], [class*="Badge"], [class*="pill"], [class*="chip"] {
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 0.5px solid var(--lg-glass-border) !important;
+  border-radius: 999px !important;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--lg-glass-border); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--lg-ink-mute); background-clip: padding-box; border: 2px solid transparent; }
+
+/* ---- Focus ring ---- */
+:focus-visible { outline: 2px solid var(--lg-accent); outline-offset: 2px; }
+
+/* ---- LG injected UI ---- */
+.lg-cmdk-backdrop {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+  animation: lg-fade .15s var(--lg-ease);
+}
+.lg-cmdk {
+  width: min(620px, 92vw);
+  background: var(--lg-glass-strong);
+  backdrop-filter: blur(48px) saturate(200%); -webkit-backdrop-filter: blur(48px) saturate(200%);
+  border: 0.5px solid var(--lg-glass-border);
+  border-radius: 18px; box-shadow: var(--lg-glass-shadow);
+  overflow: hidden;
+}
+.lg-cmdk input {
+  width: 100%; padding: 16px 18px; font-size: 16px;
+  background: transparent !important; border: none !important; box-shadow: none !important;
+  color: var(--lg-ink); outline: none;
+}
+.lg-cmdk-list { max-height: 50vh; overflow: auto; padding: 6px; }
+.lg-cmdk-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  color: var(--lg-ink); font-size: 14px;
+  transition: background var(--lg-dur) var(--lg-ease);
+}
+.lg-cmdk-item:hover, .lg-cmdk-item.active { background: var(--lg-accent-soft); }
+.lg-cmdk-item .lg-ico { width: 18px; height: 18px; color: var(--lg-ink-mute); flex-shrink: 0; }
+.lg-cmdk-empty { padding: 24px; text-align: center; color: var(--lg-ink-mute); font-size: 14px; }
+.lg-cmdk-hint { padding: 8px 14px; font-size: 11px; color: var(--lg-ink-mute); border-top: 0.5px solid var(--lg-glass-border); display: flex; gap: 12px; }
+
+.lg-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9990;
+  padding: 10px 16px; display: flex; align-items: center; gap: 10px;
+  background: var(--lg-glass-strong); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-bottom: 0.5px solid var(--lg-glass-border);
+  font-size: 13px; color: var(--lg-ink);
+  animation: lg-slide .25s var(--lg-spring);
+}
+.lg-banner .lg-close { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--lg-ink-mute); padding: 4px; border-radius: 6px; }
+.lg-banner .lg-close:hover { background: var(--lg-glass); color: var(--lg-ink); }
+
+.lg-fab {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9980;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--lg-glass-strong); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 0.5px solid var(--lg-glass-border); box-shadow: var(--lg-glass-shadow);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--lg-ink); transition: transform var(--lg-dur) var(--lg-spring);
+  opacity: 0; transform: translateY(20px); pointer-events: none;
+}
+.lg-fab.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.lg-fab:hover { transform: translateY(-2px) scale(1.05); }
+
+.lg-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--lg-glass-strong); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 0.5px solid var(--lg-glass-border); border-radius: 14px;
+  padding: 12px 18px; box-shadow: var(--lg-glass-shadow);
+  font-size: 14px; color: var(--lg-ink); z-index: 10000;
+  opacity: 0; transition: opacity .25s var(--lg-ease), transform .25s var(--lg-spring);
+  display: flex; align-items: center; gap: 10px; max-width: 90vw;
+}
+.lg-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.lg-kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px;
+  font-family: var(--lg-font-mono); font-size: 11px; font-weight: 500;
+  background: var(--lg-glass); border: 0.5px solid var(--lg-glass-border);
+  border-radius: 5px; color: var(--lg-ink-mute);
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.08);
+}
+
+.lg-skel {
+  background: linear-gradient(90deg, var(--lg-glass) 0%, var(--lg-glass-strong) 50%, var(--lg-glass) 100%);
+  background-size: 200% 100%;
+  animation: lg-shimmer 1.6s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes lg-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.lg-status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.lg-status-dot.online { background: var(--lg-success); box-shadow: 0 0 0 3px rgba(52,199,89,0.2); }
+.lg-status-dot.offline { background: var(--lg-ink-mute); }
+.lg-status-dot.warn { background: var(--lg-warn); box-shadow: 0 0 0 3px rgba(255,149,0,0.2); }
+.lg-status-dot.danger { background: var(--lg-danger); box-shadow: 0 0 0 3px rgba(255,59,48,0.2); }
+
+.lg-quick-actions {
+  position: fixed; bottom: 24px; left: 24px; z-index: 9980;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.lg-quick-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--lg-glass-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 0.5px solid var(--lg-glass-border); box-shadow: var(--lg-glass-shadow);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--lg-ink); transition: transform var(--lg-dur) var(--lg-spring);
+}
+.lg-quick-btn:hover { transform: scale(1.08); }
+.lg-quick-btn svg { width: 18px; height: 18px; }
+
+.lg-notif-panel {
+  position: fixed; top: 64px; right: 16px; z-index: 9985;
+  width: 360px; max-width: 92vw; max-height: 70vh; overflow: auto;
+  background: var(--lg-glass-strong); backdrop-filter: blur(48px) saturate(200%); -webkit-backdrop-filter: blur(48px) saturate(200%);
+  border: 0.5px solid var(--lg-glass-border); border-radius: 18px; box-shadow: var(--lg-glass-shadow);
+  padding: 8px;
+  animation: lg-slide .2s var(--lg-spring);
+}
+.lg-notif-item { padding: 12px; border-radius: 12px; transition: background var(--lg-dur) var(--lg-ease); }
+.lg-notif-item:hover { background: var(--lg-glass); }
+.lg-notif-item .lg-title { font-weight: 600; font-size: 14px; color: var(--lg-ink); }
+.lg-notif-item .lg-body { font-size: 13px; color: var(--lg-ink-mute); margin-top: 2px; }
+.lg-notif-item .lg-time { font-size: 11px; color: var(--lg-ink-mute); margin-top: 4px; }
+
+.lg-tooltip {
+  position: absolute; z-index: 10001; pointer-events: none;
+  background: var(--lg-glass-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 0.5px solid var(--lg-glass-border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; color: var(--lg-ink);
+  box-shadow: var(--lg-glass-shadow);
+  opacity: 0; transition: opacity .15s var(--lg-ease);
+}
+.lg-tooltip.show { opacity: 1; }
+
+/* ---- Animations ---- */
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lg-slide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes lg-pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .lg-cmdk { width: 96vw; }
+  .lg-notif-panel { width: 96vw; right: 2vw; }
+  .lg-quick-actions { bottom: 16px; left: 16px; }
+  .lg-fab { bottom: 16px; right: 16px; }
+  h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  .lg-cmdk { width: min(580px, 90vw); }
+}
+
+/* ---- GSAP scroll effects (login hero) ---- */
+.lg-parallax-bg { will-change: transform; }
+.lg-pin-section { position: relative; }
+.lg-hscroll { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.lg-hscroll > * { scroll-snap-align: start; }
+
+/* ---- Print ---- */
+@media print {
+  .lg-mesh, .lg-banner, .lg-fab, .lg-toast, .lg-cmdk-backdrop, .lg-quick-actions, .lg-notif-panel { display: none !important; }
+}
+
+/* ---- Utility ---- */
+.lg-hidden { display: none !important; }
+.lg-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

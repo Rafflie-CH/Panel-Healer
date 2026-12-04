@@ -1,0 +1,257 @@
+/* ==========================================================================
+   NUSANTARA · Admin (Filament 5) skin
+   Loaded after Filament's theme.css, so the palette wins.
+   ========================================================================== */
+
+:root,
+:root.dark,
+.dark {
+    --nz-admin-gold: #e3b04b;
+    --nz-admin-gold-soft: #f7d699;
+    --nz-admin-ink: #05101c;
+    --nz-admin-surface: rgba(11, 29, 47, 0.72);
+    --nz-admin-line: rgba(148, 178, 205, 0.16);
+
+    --primary-50: #fdf6e6 !important;
+    --primary-100: #faeac4 !important;
+    --primary-200: #f5d899 !important;
+    --primary-300: #eec36c !important;
+    --primary-400: #e8b857 !important;
+    --primary-500: #e3b04b !important;
+    --primary-600: #c9942f !important;
+    --primary-700: #a4761f !important;
+    --primary-800: #7d5918 !important;
+    --primary-900: #5b4013 !important;
+    --primary-950: #3a290b !important;
+}
+
+/* navy gray ramp for the dark admin */
+:root.dark,
+.dark,
+[data-theme='dark'] {
+    --gray-50: #f4f8fb !important;
+    --gray-100: #dce8f2 !important;
+    --gray-200: #b9cee0 !important;
+    --gray-300: #8faac2 !important;
+    --gray-400: #658199 !important;
+    --gray-500: #45647f !important;
+    --gray-600: #2b4a66 !important;
+    --gray-700: #183a57 !important;
+    --gray-800: #10293f !important;
+    --gray-900: #0a1b2c !important;
+    --gray-950: #05101c !important;
+}
+
+html.fi,
+body.fi-body {
+    background-color: #05101c !important;
+    background-image:
+        radial-gradient(1000px 560px at 8% -8%, rgba(35, 181, 160, 0.16), transparent 62%),
+        radial-gradient(900px 520px at 95% 0%, rgba(227, 176, 75, 0.14), transparent 60%),
+        linear-gradient(180deg, #061322 0%, #05101c 100%) !important;
+    background-attachment: fixed !important;
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif !important;
+    color: #dce8f2 !important;
+}
+
+body.fi-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cg fill='none' stroke='%23E3B04B' stroke-opacity='0.5' stroke-width='1.1'%3E%3Ccircle cx='32' cy='32' r='24'/%3E%3Ccircle cx='96' cy='32' r='24'/%3E%3Ccircle cx='32' cy='96' r='24'/%3E%3Ccircle cx='96' cy='96' r='24'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3Ccircle cx='96' cy='32' r='9'/%3E%3Ccircle cx='32' cy='96' r='9'/%3E%3Ccircle cx='96' cy='96' r='9'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 168px 168px;
+    opacity: 0.03;
+}
+
+.fi-layout,
+.fi-main,
+.fi-main-ctn,
+.fi-page {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- top bar ---------- */
+.fi-topbar {
+    background: linear-gradient(180deg, rgba(11, 29, 47, 0.8), rgba(6, 19, 32, 0.7)) !important;
+    border-bottom: 1px solid var(--nz-admin-line) !important;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 16px 40px -30px #000;
+}
+.fi-topbar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(227, 176, 75, 0.6), rgba(35, 181, 160, 0.4), transparent);
+}
+
+.fi-logo { max-height: 2.1rem; width: auto; }
+
+/* ---------- sidebar ---------- */
+.fi-sidebar {
+    background: linear-gradient(165deg, rgba(24, 50, 76, 0.6), rgba(6, 19, 32, 0.72)) !important;
+    border-inline-end: 1px solid var(--nz-admin-line) !important;
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+.fi-sidebar-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--nz-admin-line) !important;
+}
+
+.fi-sidebar-group-label {
+    color: var(--nz-admin-gold) !important;
+    font-size: 0.66rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase;
+}
+
+.fi-sidebar-item-btn {
+    border-radius: 11px !important;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.fi-sidebar-item-btn:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+    transform: translateX(2px);
+}
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: linear-gradient(90deg, rgba(227, 176, 75, 0.18), rgba(227, 176, 75, 0.03)) !important;
+    box-shadow: inset 3px 0 0 var(--nz-admin-gold);
+}
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: var(--nz-admin-gold-soft) !important;
+}
+
+/* ---------- cards / sections ---------- */
+.fi-section,
+.fi-ta,
+.fi-wi-stats-overview-stat {
+    background: linear-gradient(150deg, rgba(28, 58, 88, 0.5), rgba(7, 22, 37, 0.7)) !important;
+    border: 1px solid var(--nz-admin-line) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 26px 60px -40px #000, inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+}
+.fi-wi-stats-overview-stat::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(227, 176, 75, 0.7), transparent);
+}
+
+.fi-header-heading {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    color: #fff !important;
+}
+
+/* ---------- buttons ---------- */
+.fi-btn {
+    border-radius: 11px !important;
+    font-weight: 600 !important;
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+.fi-btn:hover { transform: translateY(-1px); }
+
+.fi-btn.fi-color-primary,
+.fi-btn-color-primary {
+    background: linear-gradient(180deg, #f0c164, #d9a038) !important;
+    color: #05101c !important;
+    border: 1px solid rgba(255, 233, 190, 0.4) !important;
+    box-shadow: 0 10px 24px -14px rgba(227, 176, 75, 0.8) !important;
+}
+
+/* ---------- inputs ---------- */
+.fi-input,
+.fi-select-input,
+.fi-fo-textarea textarea,
+.fi-input-wrp {
+    background: rgba(6, 19, 32, 0.8) !important;
+    border-radius: 11px !important;
+    border-color: rgba(148, 178, 205, 0.22) !important;
+    color: #e9f1f8 !important;
+}
+.fi-input-wrp:focus-within {
+    border-color: rgba(227, 176, 75, 0.6) !important;
+    box-shadow: 0 0 0 3px rgba(227, 176, 75, 0.15) !important;
+}
+
+/* tables */
+.fi-ta-header-cell {
+    color: #8fa6bc !important;
+    font-size: 0.7rem !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.fi-ta-row:hover { background: rgba(255, 255, 255, 0.03) !important; }
+
+/* dropdowns, modals */
+.fi-dropdown-panel,
+.fi-modal-window,
+.fi-notification {
+    background: linear-gradient(160deg, rgba(24, 50, 76, 0.92), rgba(6, 19, 32, 0.95)) !important;
+    border: 1px solid var(--nz-admin-line) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 40px 90px -40px #000 !important;
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* brand strip in the sidebar */
+.nz-admin-note {
+    margin: 10px 12px 14px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1px solid rgba(227, 176, 75, 0.24);
+    background: rgba(227, 176, 75, 0.06);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #c9a765;
+    letter-spacing: 0.02em;
+}
+.nz-admin-note b { color: #f7d699; }
+.nz-admin-note a { color: #e3b04b; text-decoration: none; font-weight: 700; }
+
+/* light mode */
+html:not(.dark) body.fi-body {
+    background-image:
+        radial-gradient(1000px 560px at 8% -8%, rgba(35, 181, 160, 0.1), transparent 62%),
+        radial-gradient(900px 520px at 95% 0%, rgba(227, 176, 75, 0.16), transparent 60%),
+        linear-gradient(180deg, #fcf8ef 0%, #f6f0e2 100%) !important;
+    color: #1c232c !important;
+}
+html:not(.dark) .fi-section,
+html:not(.dark) .fi-ta,
+html:not(.dark) .fi-wi-stats-overview-stat,
+html:not(.dark) .fi-sidebar,
+html:not(.dark) .fi-topbar,
+html:not(.dark) .fi-dropdown-panel,
+html:not(.dark) .fi-modal-window {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(252, 247, 236, 0.85)) !important;
+    border-color: rgba(201, 143, 38, 0.18) !important;
+}
+html:not(.dark) .fi-header-heading { color: #16202b !important; }
+html:not(.dark) .fi-input,
+html:not(.dark) .fi-select-input,
+html:not(.dark) .fi-input-wrp {
+    background: #fff !important;
+    color: #16202b !important;
+    border-color: #e3d8c4 !important;
+}
+html:not(.dark) .fi-sidebar-group-label { color: #a4761f !important; }
