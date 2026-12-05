@@ -49,6 +49,23 @@
         }
     }
 
+    function isAdminUser() {
+        return !!((window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || document.querySelector('a[href^="/admin"]'));
+    }
+
+    function ensureHeroAdmin() {
+        var hero = document.getElementById('nz-hero');
+        if (!hero) return;
+        var row = hero.querySelector('.nz-hero-row');
+        if (!row || row.querySelector('a[href="/admin"]')) return;
+        if (!isAdminUser()) return;
+        var a = document.createElement('a');
+        a.className = 'nz-btn nz-btn-ghost';
+        a.href = '/admin';
+        a.textContent = 'Panel Admin';
+        row.appendChild(a);
+    }
+
     function injectHero() {
         if (location.pathname !== '/') return;
         var col = document.querySelector(contentCol);
@@ -66,7 +83,7 @@
             '<div class="nz-hero-row">' +
             '<a class="nz-btn nz-btn-gold" href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">Butuh bantuan? Telegram</a>' +
             '<a class="nz-btn nz-btn-ghost" href="/account">Pengaturan akun</a>' +
-            (document.querySelector('a[href^="/admin"]') ? '<a class="nz-btn nz-btn-ghost" href="/admin">Panel Admin</a>' : '') +
+            (((window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || document.querySelector('a[href^="/admin"]')) ? '<a class="nz-btn nz-btn-ghost" href="/admin">Panel Admin</a>' : '') +
             '</div>' +
             '<div class="nz-chips">' +
             '<span class="nz-chip"><i></i>Status panel <b>Online</b></span>' +
@@ -76,6 +93,8 @@
             '</div>';
 
         col.insertBefore(hero, col.firstElementChild);
+
+        ensureHeroAdmin();
 
         currentUsername().then(function (name) {
             if (name) {
@@ -176,29 +195,27 @@
 
     /* ---------------- remove Reviactyl traces ---------------- */
     function scrubReviactyl() {
-        document.querySelectorAll('a, span, small, p, div').forEach(function (el) {
-            if (el.children.length) return;
-            var t = (el.textContent || '').trim();
-            if (/reviactyl/i.test(t)) {
-                if (el.tagName === 'A') {
-                    el.textContent = 'RafzHost Nusantara';
-                    el.setAttribute('href', 'https://t.me/rafzbotz');
-                    el.setAttribute('target', '_blank');
-                } else {
-                    el.textContent = t.replace(/reviactyl(™|\s*panel)?/gi, 'Nusantara');
-                }
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+            if (node.nodeValue && /reviactyl/i.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(/reviactyl(™|\s*panel)?/gi, 'Nusantara');
             }
-        });
+        }
         document.querySelectorAll('a[href*="reviactyl.app"]').forEach(function (a) {
             a.textContent = 'RafzHost Nusantara';
             a.setAttribute('href', 'https://t.me/rafzbotz');
+            a.setAttribute('target', '_blank');
         });
+        // also clean document title
+        if (/reviactyl/i.test(document.title)) document.title = document.title.replace(/reviactyl(™|\s*panel)?/gi, 'Nusantara');
     }
 
     /* ---------------- boot & keep in sync with the SPA ---------------- */
     function apply() {
         injectBrandNote();
         injectHero();
+        ensureHeroAdmin();
         injectFooterBrand();
         injectLoginBrand();
         brandTitle();

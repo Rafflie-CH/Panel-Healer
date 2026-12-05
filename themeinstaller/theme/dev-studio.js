@@ -723,7 +723,7 @@
             pushMessage('error', 'Akun ini belum punya server. Buat server dulu di panel, lalu kembali ke Dev Studio.');
             return;
         }
-        var phone = window.matchMedia('(max-width: 980px)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+        var phone = window.matchMedia('(max-width: 980px)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') || window.matchMedia('(pointer: coarse)').matches;
         sel.innerHTML = CFG.servers.map(function (s) {
             return '<option value="' + s.uuid + '">' + s.name + (phone ? '' : (s.admin ? ' · admin' : '')) + '</option>';
         }).join('');

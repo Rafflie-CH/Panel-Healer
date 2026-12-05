@@ -57,15 +57,14 @@
     }
 
     function rebrand() {
-        document.querySelectorAll('.fi-wi-stats-overview-stat, .fi-section').forEach(function (el) {
-            var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-            var node;
-            while ((node = walker.nextNode())) {
-                if (node.nodeValue && node.nodeValue.indexOf('Reviactyl Panel') !== -1) {
-                    node.nodeValue = node.nodeValue.replace('Reviactyl Panel', 'Panel Nusantara');
-                }
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+            if (node.nodeValue && /reviactyl/i.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(/reviactyl(™|\s*panel)?/gi, 'Nusantara');
             }
-        });
+        }
+        document.querySelectorAll('.fi-wi-stats-overview-stat, .fi-section').forEach(function (el) {});
         document.querySelectorAll('a[href*="reviactyl.app"]').forEach(function (a) {
             a.textContent = 'RafzHost Nusantara';
             a.setAttribute('href', 'https://t.me/rafzbotz');

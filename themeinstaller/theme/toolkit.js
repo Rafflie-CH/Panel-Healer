@@ -9,29 +9,40 @@
     window.__nzToolkit = true;
 
     var TG = 'https://t.me/rafzbotz';
-    var STORE = 'nz:prefs';
     var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var PREF_DEFAULTS = { theme: null, glass: 2, accent: 'gold', customColor: '#E3B04B', density: 'normal', font: 'm', contrast: 'normal', focus: 'off' };
+    var PREF_DEFAULTS = { theme: null, glass: 2, accent: 'gold', customColor: '#E3B04B', density: 'normal', font: 'm', contrast: 'normal', focus: 'off', global: false };
 
-    function storageKey() {
-        try {
-            var u = (window.PterodactylUser && window.PterodactylUser.username) ? window.PterodactylUser.username : '';
-            if (u) return 'nz:prefs:user:' + u;
-        } catch (e) {}
-        return 'nz:prefs';
+    function isAdminUser() {
+        return !!(window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || !!document.querySelector('a[href^="/admin"]');
     }
+
+    function storageKey(user) {
+        user = user || (window.PanelUser && window.PanelUser.username) || '';
+        return user ? 'nz:prefs:user:' + user : 'nz:prefs';
+    }
+    var STORE = storageKey();
+    var GLOBAL_STORE = 'nz:prefs:global';
 
     function loadPrefs() {
         STORE = storageKey();
-        try { prefs = Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(STORE) || '{}')); }
-        catch (e) { prefs = Object.assign({}, PREF_DEFAULTS); }
+        var base = {};
+        try { base = Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(GLOBAL_STORE) || '{}')); } catch (e) {}
+        var own = {};
+        try { own = Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+        // user prefs override global, but only if they exist
+        var hasOwn = false;
+        try { hasOwn = !!localStorage.getItem(STORE); } catch (e) {}
+        prefs = hasOwn ? Object.assign({}, PREF_DEFAULTS, base, own) : Object.assign({}, PREF_DEFAULTS, base);
     }
 
     var prefs = Object.assign({}, PREF_DEFAULTS);
     loadPrefs();
 
     function save() {
-        try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch (e) {}
+        try {
+            localStorage.setItem(STORE, JSON.stringify(prefs));
+            if (prefs.global) localStorage.setItem(GLOBAL_STORE, JSON.stringify(prefs));
+        } catch (e) {}
     }
 
     function hexToRgb(hex) {
@@ -259,6 +270,7 @@
             '<input type="color" data-color="custom" value="' + (prefs.customColor || '#E3B04B') + '" style="width:44px;height:34px;border:0;border-radius:9px;background:transparent;cursor:pointer">' +
             '<input type="text" data-hex="custom" value="' + (prefs.customColor || '#E3B04B') + '" placeholder="#E3B04B" style="flex:1;background:rgba(5,16,28,.8);color:#e9f1f8;border:1px solid rgba(148,178,205,.16);border-radius:9px;padding:7px 9px;font-family:monospace;font-size:12px">' +
             '</div></div>' +
+            (isAdminUser() ? '<div class="nz-row"><label>Global (admin)</label><div class="nz-seg" data-seg="global"><button data-v="off">Mati</button><button data-v="on">Aktif</button></div></div>' : '') +
             '<div class="nz-row"><label>Kepadatan</label><div class="nz-seg" data-seg="density">' +
             '<button data-v="normal">Nyaman</button><button data-v="compact">Padat</button></div></div>' +
             '<div class="nz-row"><label>Ukuran teks</label><div class="nz-seg" data-seg="font">' +
@@ -288,6 +300,13 @@
             if (ci) ci.value = prefs.customColor || '#E3B04B';
             var hi = back.querySelector('[data-hex="custom"]');
             if (hi) hi.value = prefs.customColor || '#E3B04B';
+            var gs = back.querySelector('[data-seg="global"]');
+            if (gs) {
+                var cur = prefs.global ? 'on' : 'off';
+                Array.prototype.forEach.call(gs.querySelectorAll('button'), function (b) {
+                    b.setAttribute('aria-pressed', String(b.dataset.v === cur));
+                });
+            }
             var r = back.querySelector('[data-range="glass"]');
             if (r) r.value = String(prefs.glass);
         }
@@ -312,6 +331,16 @@
         }
         if (colorInput) colorInput.addEventListener('input', function () { applyCustomColor(colorInput.value); if (hexInput) hexInput.value = colorInput.value; });
         if (hexInput) hexInput.addEventListener('change', function () { applyCustomColor(hexInput.value); if (colorInput) colorInput.value = prefs.customColor || '#E3B04B'; });
+        var gseg = back.querySelector('[data-seg="global"]');
+        if (gseg) {
+            Array.prototype.forEach.call(gseg.querySelectorAll('button'), function (b) {
+                b.addEventListener('click', function () {
+                    prefs.global = b.dataset.v === 'on';
+                    save(); applyPrefs(); sync();
+                    toast(prefs.global ? 'Perubahan diterapkan global' : 'Preferensi personal');
+                });
+            });
+        }
         var range = back.querySelector('[data-range="glass"]');
         if (range) range.addEventListener('input', function () { prefs.glass = Number(range.value); save(); applyPrefs(); sync(); });
         var reset = back.querySelector('[data-reset]');
@@ -420,30 +449,20 @@
         look: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>'
     };
 
-    function isAdminUser() {
-        if (window.PterodactylUser && (window.PterodactylUser.root_admin === true || window.PterodactylUser.root_admin === 1)) return true;
-        return !!document.querySelector('a[href^="/admin"], a[href*="/admin/"]');
-    }
-
-    function updateQuickNavActive(nav) {
-        if (!nav) return;
+    function updateQuickNavActive() {
         var path = location.pathname;
-        var isHome = path === '/' || path === '';
-        nav.querySelectorAll('a.nz-qn, a').forEach(function (a) {
+        var qn = document.querySelector('.nz-quicknav');
+        if (!qn) return;
+        Array.prototype.forEach.call(qn.querySelectorAll('a.nz-qn'), function (a) {
             var href = a.getAttribute('href') || '';
-            var active = false;
-            if (href === '/') active = isHome;
-            else if (href.indexOf('/account') === 0) active = (path.indexOf('/account') === 0);
-            else if (href.indexOf('/admin') === 0) active = (path.indexOf('/admin') === 0);
+            var active = href === '/' ? (path === '/' || path === '') : path.indexOf(href) === 0;
             a.classList.toggle('nz-qn-active', active);
         });
     }
 
     function injectQuickNav() {
+        if (document.querySelector('.nz-quicknav')) { updateQuickNavActive(); return; }
         var path = location.pathname;
-        var existing = document.querySelector('.nz-quicknav');
-        if (existing) { updateQuickNavActive(existing); return; }
-
         var nav = document.createElement('nav');
         nav.className = 'nz-quicknav';
         nav.setAttribute('aria-label', 'Navigasi cepat');
@@ -460,7 +479,7 @@
         }
 
         var isHome = path === '/' || path === '';
-        var isAdmin = isAdminUser();
+        var isAdmin = !!(window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || !!document.querySelector('a[href^="/admin"]');
 
         var home = document.createElement('a');
         home.className = 'nz-qn' + (isHome ? ' nz-qn-active' : '');
@@ -490,6 +509,7 @@
         nav.appendChild(look);
 
         document.body.appendChild(nav);
+        updateQuickNavActive();
     }
 
     function injectChrome() {
@@ -526,8 +546,7 @@
     function fixAvatar() {
         document.querySelectorAll('img[alt="Avatar"]').forEach(function (img) {
             var src = img.getAttribute('src') || '';
-            /* Jangan timpa foto profil asli; hanya placeholder/kosong/reviactyl */
-            if (!src || /reviactyl/i.test(src) || /avatar.*default|default.*avatar/i.test(src)) {
+            if (!src || /reviactyl/i.test(src) || /placeholder|default-avatar|blank/i.test(src)) {
                 img.setAttribute('src', '/themes/nusantara/icon.svg');
                 img.style.objectFit = 'cover';
             }
@@ -561,6 +580,7 @@
         injectCrumbs();
         injectDevLink();
         injectQuickNav();
+        updateQuickNavActive();
         injectCopyChips();
         fixAvatar();
         setIcon();
@@ -576,6 +596,11 @@
         applyPrefs();
         injectChrome();
         apply();
+        try {
+            var _ps = history.pushState;
+            history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(updateQuickNavActive, 0); return r; };
+        } catch (e) {}
+        window.addEventListener('popstate', updateQuickNavActive);
         new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
         setTimeout(schedule, 800);
         setTimeout(schedule, 2400);
