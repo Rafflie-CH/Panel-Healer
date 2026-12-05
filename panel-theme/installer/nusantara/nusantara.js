@@ -13,6 +13,53 @@
     var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var contentCol = 'div.w-full.min-w-0.flex-1.overflow-y-auto';
 
+    /* ---------------- auto theme update (version check vs GitHub) ---------------- */
+    var NZ_THEME_VERSION_URL = 'https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/panel-theme/nusantara/VERSION';
+    function nzAssetEls() {
+        return Array.prototype.slice.call(document.querySelectorAll('link[href*="/themes/nusantara/"], script[src*="/themes/nusantara/"]'));
+    }
+    function nzCurrentAssetVersion() {
+        var els = nzAssetEls();
+        for (var i = 0; i < els.length; i++) {
+            var attr = els[i].getAttribute('href');
+            if (attr === null) attr = els[i].getAttribute('src');
+            if (!attr) continue;
+            var m = attr.match(/[?&]v=(\d+)/);
+            if (m) return parseInt(m[1], 10);
+        }
+        return null;
+    }
+    function nzBumpAssetVersion(newV) {
+        var els = nzAssetEls();
+        for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var attr = el.getAttribute('href');
+            if (attr === null) attr = el.getAttribute('src');
+            if (!attr) continue;
+            var cur = el.getAttribute(attr) || '';
+            var next = cur.replace(/([?&])v=\d+/, '$1v=' + newV);
+            if (next !== cur) el.setAttribute(attr, next);
+        }
+    }
+    function nzLatestVersion() {
+        return fetch(NZ_THEME_VERSION_URL)
+            .then(function (r) { return r.text(); })
+            .then(function (t) { return parseInt(String(t).trim(), 10); })
+            .catch(function () { return null; });
+    }
+    function nzCheckThemeUpdate() {
+        var cur = nzCurrentAssetVersion();
+        if (cur === null) return;
+        nzLatestVersion().then(function (v) {
+            if (v !== null && v !== cur) {
+                nzBumpAssetVersion(v);
+                window.location.reload();
+            }
+        });
+    }
+    window.NusantaraThemeUpdate = { check: nzCheckThemeUpdate, version: nzCurrentAssetVersion };
+    nzCheckThemeUpdate();
+
     /* ---------------- brand note in the top bar ---------------- */
     function injectBrandNote() {
         var bar = document.querySelector('div.fixed.h-16.w-full');

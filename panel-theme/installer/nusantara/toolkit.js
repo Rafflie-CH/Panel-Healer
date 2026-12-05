@@ -136,7 +136,8 @@
         eye: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
         tg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.4-.1-.6-.6-.2L6.1 13.1 1.3 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>',
         copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
-        admin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>'
+        admin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>',
+        update: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>'
     };
 
     /* ---------------- commands ---------------- */
@@ -159,7 +160,8 @@
             { id: 'admin', label: 'Panel Admin', k: '', icon: ICONS.admin, run: function () { go('/admin'); } },
             { id: 'tg', label: 'Bantuan Telegram (RafzHost)', k: '', icon: ICONS.tg, run: function () { window.open(TG, '_blank', 'noopener'); } },
             { id: 'copyurl', label: 'Salin URL', k: '', icon: ICONS.copy, run: copyUrl },
-            { id: 'reload', label: 'Muat ulang', k: '', icon: ICONS.bolt, run: function () { location.reload(); } }
+            { id: 'reload', label: 'Muat ulang', k: '', icon: ICONS.bolt, run: function () { location.reload(); } },
+            { id: 'update-theme', label: 'Update tema Nusantara', k: '', icon: ICONS.update, run: function () { if (window.NusantaraThemeUpdate && window.NusantaraThemeUpdate.check) { window.NusantaraThemeUpdate.check(); } else { toast('Pembaruan tema belum tersedia'); } } }
         ];
         return list;
     }
