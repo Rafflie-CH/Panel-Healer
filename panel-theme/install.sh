@@ -22,7 +22,7 @@ THEME_SRC="$SRC/nusantara"
 DEST="$PANEL_DIR/public/themes/nusantara"
 BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
 MARKER="themes/nusantara/nusantara.css"
-V="9"
+V="10"
 
 # Reviactyl (aurora) theme source — one level above this installer
 REVI_SRC="$(cd "$SRC/.." && pwd)/aurora.css"
