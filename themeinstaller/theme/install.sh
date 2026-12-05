@@ -119,7 +119,7 @@ fi
 # --- sisipkan aset ke wrapper ------------------------------------------------
 if grep -qF "$MARKER" "$BLADE"; then
   c_info "wrapper sudah memuat tema, versi aset diperbarui"
-  sed -i "s|nusantara.css?v=[0-9]*|nusantara.css?v=$V|; s|glass.css?v=[0-9]*|glass.css?v=$V|; s|toolkit.css?v=[0-9]*|toolkit.css?v=$V|; s|toolkit.js?v=[0-9]*|toolkit.js?v=$V|" "$BLADE"
+  sed -i "s|nusantara.css?v=[0-9]*|nusantara.css?v=$V|; s|glass.css?v=[0-9]*|glass.css?v=$V|; s|toolkit.css?v=[0-9]*|toolkit.css?v=$V|; s|toolkit.js?v=[0-9]*|toolkit.js?v=$V|; s|nusantara.js?v=[0-9]*|nusantara.js?v=$V|" "$BLADE"
 else
   cp -a "$BLADE" "$BLADE.bak-nusantara"
   python3 - "$BLADE" "$V" <<'PY'
