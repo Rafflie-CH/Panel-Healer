@@ -19,8 +19,8 @@
         var note = document.createElement('div');
         note.className = 'nz-admin-note';
         note.innerHTML =
-            'Tema <b>Nusantara</b> · dibuat di Indonesia oleh <b>RafzHost</b><br>' +
-            'Butuh bantuan? <a href="' + TG + '" target="_blank" rel="noopener">t.me/rafzbotz</a>';
+            'Tema <b>Nusantara</b> · buat di Indonesia, oleh <b>RafzHost</b><br>' +
+            'Mau bantuan? <a href="' + TG + '" target="_blank" rel="noopener">t.me/rafzbotz</a>';
         nav.appendChild(note);
     }
 

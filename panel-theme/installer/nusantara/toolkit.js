@@ -1,7 +1,7 @@
 /* ==========================================================================
    NUSANTARA · Toolkit
    Command palette, appearance controls, shortcuts, breadcrumbs, copy chips.
-   Dibuat di Indonesia oleh RafzHost — t.me/rafzbotz
+   Buat di Indonesia, oleh RafzHost — t.me/rafzbotz
    ========================================================================== */
 (function () {
     'use strict';
@@ -148,18 +148,18 @@
             { id: 'ssh', label: 'Kunci SSH', k: '', icon: ICONS.key, run: function () { go('/account/ssh'); } },
             { id: 'activity', label: 'Aktivitas Akun', k: '', icon: ICONS.book, run: function () { go('/account/activity'); } },
             { id: 'dev', label: 'Dev Studio — editor + AI agent', k: '', icon: ICONS.code, run: function () { go('/dev-studio'); } },
-            { id: 'theme', label: 'Ganti tema terang / gelap', k: '', icon: ICONS.moon, run: toggleTheme },
-            { id: 'appearance', label: 'Panel tampilan (glass, aksen, kepadatan)', k: '', icon: ICONS.sun, run: openAppearance },
+            { id: 'theme', label: 'Ganti tema terang/gelap', k: '', icon: ICONS.moon, run: toggleTheme },
+            { id: 'appearance', label: 'Atur panel (glass, aksen, kepadatan)', k: '', icon: ICONS.sun, run: openAppearance },
             { id: 'focus', label: 'Mode fokus (sembunyikan chrome)', k: '', icon: ICONS.eye, run: toggleFocus },
             { id: 'glass-0', label: 'Glass: mati', k: '', icon: ICONS.eye, run: function () { setPref('glass', 0); } },
             { id: 'glass-1', label: 'Glass: ringan', k: '', icon: ICONS.eye, run: function () { setPref('glass', 1); } },
             { id: 'glass-2', label: 'Glass: standar', k: '', icon: ICONS.eye, run: function () { setPref('glass', 2); } },
             { id: 'glass-3', label: 'Glass: maksimal', k: '', icon: ICONS.eye, run: function () { setPref('glass', 3); } },
-            { id: 'shortcuts', label: 'Daftar pintasan keyboard', k: '?', icon: ICONS.bolt, run: openShortcuts },
+            { id: 'shortcuts', label: 'Pintasan keyboard', k: '?', icon: ICONS.bolt, run: openShortcuts },
             { id: 'admin', label: 'Panel Admin', k: '', icon: ICONS.admin, run: function () { go('/admin'); } },
             { id: 'tg', label: 'Bantuan Telegram (RafzHost)', k: '', icon: ICONS.tg, run: function () { window.open(TG, '_blank', 'noopener'); } },
-            { id: 'copyurl', label: 'Salin URL halaman ini', k: '', icon: ICONS.copy, run: copyUrl },
-            { id: 'reload', label: 'Muat ulang halaman', k: '', icon: ICONS.bolt, run: function () { location.reload(); } }
+            { id: 'copyurl', label: 'Salin URL', k: '', icon: ICONS.copy, run: copyUrl },
+            { id: 'reload', label: 'Muat ulang', k: '', icon: ICONS.bolt, run: function () { location.reload(); } }
         ];
         return list;
     }
@@ -186,7 +186,7 @@
     function toggleFocus() {
         prefs.focus = prefs.focus === 'on' ? 'off' : 'on';
         save(); applyPrefs();
-        toast(prefs.focus === 'on' ? 'Mode fokus aktif — tekan Esc untuk keluar' : 'Mode fokus nonaktif');
+        toast(prefs.focus === 'on' ? 'Mode fokus aktif — tekan Esc buat keluar' : 'Mode fokus nonaktif');
     }
 
     function setPref(key, value) {
@@ -210,7 +210,7 @@
         var back = document.createElement('div');
         back.className = 'nz-palette-backdrop';
         back.innerHTML = '<div class="nz-palette" role="dialog" aria-label="Command palette">' +
-            '<input type="text" placeholder="Cari perintah… (ketik untuk memfilter)" autocomplete="off" />' +
+            '<input type="text" placeholder="Cari perintah… (ketik buat memfilter)" autocomplete="off" />' +
             '<div class="nz-palette-list"></div></div>';
         document.body.appendChild(back);
         overlays.push(back);
@@ -227,7 +227,7 @@
                 return '<div class="nz-palette-item" data-index="' + i + '" data-active="' + (i === active) + '">' +
                     '<span class="nz-ico">' + c.icon + '</span><span>' + c.label + '</span>' +
                     (c.k ? '<span class="nz-k">' + c.k + '</span>' : '') + '</div>';
-            }).join('') : '<div class="nz-palette-empty">Tidak ada perintah yang cocok.</div>';
+            }).join('') : '<div class="nz-palette-empty">Gak ada perintah yang cocok.</div>';
             Array.prototype.forEach.call(listEl.children, function (el) {
                 el.addEventListener('click', function () { var i = Number(el.dataset.index); closeOverlays(); items[i].run(); });
             });
@@ -346,7 +346,7 @@
         var reset = back.querySelector('[data-reset]');
         if (reset) reset.addEventListener('click', function () {
             prefs = Object.assign({}, PREF_DEFAULTS);
-            save(); applyPrefs(); sync(); toast('Preferensi dikembalikan ke bawaan');
+            save(); applyPrefs(); sync(); toast('Preferensi kembali ke bawaan');
         });
         sync();
     }
@@ -359,7 +359,7 @@
             ['Panel tampilan', 'Ctrl Shift L'],
             ['Cari server (bawaan panel)', 'Ctrl K'],
             ['Mode fokus', 'Ctrl Shift F'],
-            ['Daftar pintasan', 'Shift /'],
+            ['Pintasan', 'Shift /'],
             ['Tutup dialog', 'Esc'],
             ['Dev Studio', 'Ctrl Shift D'],
             ['Kirim pesan AI', 'Ctrl Enter']

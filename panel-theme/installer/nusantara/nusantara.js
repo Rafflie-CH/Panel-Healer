@@ -1,7 +1,7 @@
 /* ==========================================================================
    NUSANTARA · Theme for RafzHost
    Enhancement layer: branding, dashboard hero, reveal, scroll progress.
-   Dibuat di Indonesia oleh RafzHost — t.me/rafzbotz
+   Buat di Indonesia, oleh RafzHost — t.me/rafzbotz
    ========================================================================== */
 (function () {
     'use strict';
@@ -22,7 +22,7 @@
         var chip = document.createElement('span');
         chip.className = 'nz-brand-note';
         chip.innerHTML = '<i></i>Panel Nusantara';
-        chip.title = 'Tema Nusantara — dibuat di Indonesia oleh RafzHost';
+        chip.title = 'Tema Nusantara — buat di Indonesia, oleh RafzHost';
         left.appendChild(chip);
     }
 
@@ -77,12 +77,12 @@
         hero.id = 'nz-hero';
         hero.innerHTML =
             '<p class="nz-eyebrow">Panel Nusantara · RafzHost</p>' +
-            '<h2>Selamat datang, <em class="nz-name">Sobat RafzHost</em></h2>' +
-            '<p>Kelola server, pantauin resource, dan atur akun di satu panel. Tema Nusantara dibuat di Indonesia ' +
+            '<h2>Halo, <em class="nz-name">Sobat RafzHost</em></h2>' +
+            '<p>Kelola server, pantauin resource, dan atur akun di satu panel. Tema Nusantara buat di Indonesia ' +
             'biar pengalaman panel lebih rapi, cepat, dan enak dipakai.</p>' +
             '<div class="nz-hero-row">' +
-            '<a class="nz-btn nz-btn-gold" href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">Butuh bantuan? Telegram</a>' +
-            '<a class="nz-btn nz-btn-ghost" href="/account">Pengaturan akun</a>' +
+            '<a class="nz-btn nz-btn-gold" href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">Mau bantuan? Telegram</a>' +
+            '<a class="nz-btn nz-btn-ghost" href="/account">Atur akun</a>' +
             (((window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || document.querySelector('a[href^="/admin"]')) ? '<a class="nz-btn nz-btn-ghost" href="/admin">Panel Admin</a>' : '') +
             '</div>' +
             '<div class="nz-chips">' +
@@ -120,7 +120,7 @@
         strip.className = 'nz-footer-brand';
         strip.innerHTML =
             '<span class="nz-flag" aria-hidden="true"></span>' +
-            '<span>Dibuat di Indonesia oleh <b>RafzHost</b></span>' +
+            '<span>Buat di Indonesia, oleh <b>RafzHost</b></span>' +
             '<span aria-hidden="true">·</span>' +
             '<a href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">t.me/rafzbotz</a>' +
             '<span aria-hidden="true">·</span>' +
@@ -144,7 +144,7 @@
         if (card.querySelector('.nz-login-line')) return;
         var line = document.createElement('p');
         line.className = 'nz-login-line';
-        line.textContent = 'Masuk untuk mengelola server Anda — Panel Nusantara oleh RafzHost.';
+        line.textContent = 'Masuk aja, kelola server kamu — Panel Nusantara oleh RafzHost.';
         if (logoRow) logoRow.insertAdjacentElement('afterend', line);
     }
 
