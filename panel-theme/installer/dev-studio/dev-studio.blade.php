@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.css">
-    <link rel="stylesheet" href="/themes/nusantara/dev-studio.css?v=1">
+    <link rel="stylesheet" href="/themes/nusantara/dev-studio.css?v=10">
 </head>
 <body>
 <div class="ds-shell">
@@ -144,6 +144,6 @@ window.NZ_DS = {
     csrf: @json(csrf_token()),
 };
 </script>
-<script src="/themes/nusantara/dev-studio.js?v=1"></script>
+<script src="/themes/nusantara/dev-studio.js?v=10"></script>
 </body>
 </html>

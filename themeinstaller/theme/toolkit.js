@@ -256,7 +256,7 @@
         back.className = 'nz-sheet-backdrop';
         back.innerHTML = '<div class="nz-sheet" role="dialog" aria-label="Panel tampilan">' +
             '<h3>Tampilan Nusantara</h3>' +
-            '<p class="nz-sub">Atur glass, warna aksen, kepadatan, dan ukuran teks.</p>' +
+            '<p class="nz-sub">Atur glass, warna aksen, kepadatan, ukuran teks.</p>' +
             '<div class="nz-row"><label>Tema</label><div class="nz-seg" data-seg="theme">' +
             '<button data-v="light">Terang</button><button data-v="dark">Gelap</button><button data-v="system">Sistem</button></div></div>' +
             '<div class="nz-row"><label>Liquid glass</label><input class="nz-range" type="range" min="0" max="3" step="1" data-range="glass" /></div>' +
@@ -279,7 +279,7 @@
             '<button data-v="normal">Normal</button><button data-v="high">Tinggi</button></div></div>' +
             '<div class="nz-row"><label>Mode fokus</label><div class="nz-seg" data-seg="focus">' +
             '<button data-v="off">Mati</button><button data-v="on">Aktif</button></div></div>' +
-            '<div class="nz-row"><label>Reset preferensi</label><button type="button" class="nz-seg" data-reset style="padding:6px 12px;color:inherit;background:rgba(148,178,205,.08);border:1px solid rgba(148,178,205,.2);border-radius:9px;font-size:11px;font-weight:600;cursor:pointer">Reset</button></div>' +
+            '<div class="nz-row"><label>Reset aja</label><button type="button" class="nz-seg" data-reset style="padding:6px 12px;color:inherit;background:rgba(148,178,205,.08);border:1px solid rgba(148,178,205,.2);border-radius:9px;font-size:11px;font-weight:600;cursor:pointer">Reset</button></div>' +
             '</div>';
         document.body.appendChild(back);
         overlays.push(back);
@@ -367,7 +367,7 @@
         var back = document.createElement('div');
         back.className = 'nz-palette-backdrop';
         back.innerHTML = '<div class="nz-shortcuts">' +
-            '<h3>Pintasan Nusantara</h3><div class="nz-shortcut-grid">' +
+            '<h3>Pintasan</h3><div class="nz-shortcut-grid">' +
             rows.map(function (r) { return '<div class="nz-shortcut"><span>' + r[0] + '</span><kbd>' + r[1] + '</kbd></div>'; }).join('') +
             '</div></div>';
         document.body.appendChild(back);

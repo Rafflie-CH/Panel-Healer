@@ -22,7 +22,7 @@ THEME_SRC="$SRC/nusantara"
 DEST="$PANEL_DIR/public/themes/nusantara"
 BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
 MARKER="themes/nusantara/nusantara.css"
-V="9"
+V="10"
 
 c_ok()   { printf '\033[32m  ✓ %s\033[0m\n' "$1"; }
 c_info() { printf '\033[36m  → %s\033[0m\n' "$1"; }
@@ -46,6 +46,20 @@ echo
 echo "  NUSANTARA THEME — installer"
 echo "  ---------------------------"
 
+if [[ ! -d "$PANEL_DIR" ]]; then
+  c_info "Panel tidak ditemukan, mengunduh Reviactyl terbaru..."
+  mkdir -p "$PANEL_DIR"
+  cd /tmp
+  if curl -fsSL -o /tmp/reviactyl-panel.tar.gz https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz; then
+    tar -xzf /tmp/reviactyl-panel.tar.gz -C "$PANEL_DIR"
+    chmod -R 755 "$PANEL_DIR/storage" "$PANEL_DIR/bootstrap/cache" 2>/dev/null || true
+    c_ok "Reviactyl terpasang di $PANEL_DIR"
+  else
+    c_err "gagal mengunduh Reviactyl; pasang panel manual lalu jalankan installer lagi"
+    exit 1
+  fi
+fi
+
 [[ -d "$PANEL_DIR" ]] || { c_err "folder panel tidak ditemukan: $PANEL_DIR"; exit 1; }
 [[ -d "$THEME_SRC" ]] || { c_err "folder 'nusantara' tidak ada di sebelah install.sh"; exit 1; }
 [[ -f "$BLADE" ]]     || { c_err "wrapper.blade.php tidak ditemukan"; exit 1; }
@@ -60,16 +74,12 @@ c_ok "aset tema terpasang ($(find "$DEST" -type f | wc -l) berkas)"
 
 # --- Dev Studio (opsional) ---------------------------------------------------
 if [[ -f "$SRC/dev-studio/dev-studio.blade.php" ]]; then
-  if [[ -d "$PANEL_DIR/resources/views/nusantara" ]]; then
-    c_info "Dev Studio sudah ada, dilewati (tidak menimpa)"
-  else
-    mkdir -p "$PANEL_DIR/resources/views/nusantara" \
-             "$PANEL_DIR/app/Http/Controllers/Nusantara"
-    cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
-    cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/" 2>/dev/null || true
-    cp -a "$SRC/dev-studio/nusantara.routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
-    c_ok "Dev Studio disalin (route perlu di-require manual di routes/base.php)"
-  fi
+  mkdir -p "$PANEL_DIR/resources/views/nusantara" \
+           "$PANEL_DIR/app/Http/Controllers/Nusantara"
+  cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
+  cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/" 2>/dev/null || true
+  cp -a "$SRC/dev-studio/nusantara.routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
+  c_ok "Dev Studio disalin/diperbarui (route perlu di-require manual di routes/base.php)"
 fi
 
 # --- sisipkan aset ke wrapper ------------------------------------------------
