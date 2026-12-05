@@ -55,7 +55,7 @@
                 <textarea id="ds-code" spellcheck="false" placeholder="Pilih berkas di kiri, atau buat berkas baru."></textarea>
                 <div id="ds-empty" class="ds-empty">
                     <h2>Editor siap</h2>
-                    <p>Pilih berkas di kiri, simpan dengan <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
+                    <p>Pilih berkas dari panel kiri. Simpan dengan <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
                 </div>
             </div>
             <footer class="ds-status">
@@ -85,7 +85,7 @@
             </div>
             <div id="ds-chat" class="ds-chat"></div>
             <div class="ds-compose">
-                <textarea id="ds-prompt" rows="3" placeholder="Tanya apa saja tentang berkas ini… (Ctrl+Enter buat kirim)"></textarea>
+                <textarea id="ds-prompt" rows="3" placeholder="Tanya apa saja tentang berkas ini… (Ctrl+Enter untuk kirim)"></textarea>
                 <div class="ds-compose-row">
                     <label class="ds-include"><input type="checkbox" id="ds-include-file" checked> sertakan berkas aktif</label>
                     <button id="ds-send" class="ds-btn gold">Kirim</button>
@@ -97,7 +97,7 @@
     <div id="ds-modal" class="ds-modal" hidden>
         <div class="ds-modal-card">
             <h3>Provider AI</h3>
-            <p class="ds-muted">Kompatibel dengan API OpenAI. Kunci disimpan cuma di peramban kamu (localStorage), tidak dikirim ke server panel.</p>
+            <p class="ds-muted">Kompatibel dengan API OpenAI. Kunci disimpan hanya di peramban Anda (localStorage), tidak dikirim ke server panel.</p>
             <label>Preset
                 <select id="ds-preset">
                     <option value="https://api.openai.com/v1|gpt-4o-mini">OpenAI</option>
@@ -144,6 +144,6 @@ window.NZ_DS = {
     csrf: @json(csrf_token()),
 };
 </script>
-<script src="/themes/nusantara/dev-studio.js?v=2"></script>
+<script src="/themes/nusantara/dev-studio.js?v=1"></script>
 </body>
 </html>

@@ -41,6 +41,8 @@ class DevStudioController extends Controller
             ->values();
 
         // Short-lived page token used only by this page to talk to /api/client.
+        // Keep a single page token per user: prune older Dev Studio tokens.
+        \DB::table("api_keys")->where("user_id", $user->id)->where("memo", "like", "dev-studio:%")->delete();
         $token = $user->createToken('dev-studio:'.now()->toDateTimeString(), [])->plainTextToken;
 
         return view('nusantara.dev-studio', [

@@ -111,7 +111,7 @@ if [[ -f "$SRC/dev-studio/dev-studio.blade.php" ]]; then
              "$PANEL_DIR/app/Http/Controllers/Nusantara"
     cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
     cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/" 2>/dev/null || true
-    cp -a "$SRC/dev-studio/nusantara.routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
+    cp -a "$SRC/dev-studio/nusantara-routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
     c_ok "Dev Studio disalin (route perlu di-require manual di routes/base.php)"
   fi
 fi
