@@ -20,14 +20,18 @@
     }
     function nzCurrentAssetVersion() {
         var els = nzAssetEls();
+        var max = null;
         for (var i = 0; i < els.length; i++) {
             var attr = els[i].getAttribute('href');
             if (attr === null) attr = els[i].getAttribute('src');
             if (!attr) continue;
             var m = attr.match(/[?&]v=(\d+)/);
-            if (m) return parseInt(m[1], 10);
+            if (m) {
+                var v = parseInt(m[1], 10);
+                if (max === null || v > max) max = v;
+            }
         }
-        return null;
+        return max;
     }
     function nzBumpAssetVersion(newV) {
         var els = nzAssetEls();
