@@ -48,7 +48,7 @@
     function nzLatestVersion() {
         return fetch(NZ_THEME_VERSION_URL)
             .then(function (r) { return r.text(); })
-            .then(function (t) { return parseInt(String(t).trim(), 10); })
+            .then(function (t) { var n = parseInt(String(t).trim(), 10); return isNaN(n) ? null : n; })
             .catch(function () { return null; });
     }
     function nzCheckThemeUpdate() {
