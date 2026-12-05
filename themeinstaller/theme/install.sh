@@ -44,6 +44,14 @@ if [[ "${1:-}" == "--uninstall" ]]; then
   else
     [[ -f "$BLADE" ]] && sed -i "\#$MARKER#d" "$BLADE" && c_ok "baris tema dihapus dari wrapper"
   fi
+  # hapus tema baseline Reviactyl (aurora) bila ada
+  if [[ -f "$REVI_DEST" ]]; then
+    rm -f "$REVI_DEST"
+    c_ok "hapus tema baseline Reviactyl (aurora)"
+  fi
+  if [[ -f "$BLADE" ]]; then
+    sed -i "\#$REVI_MARKER#d" "$BLADE"
+  fi
   (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true)
   c_ok "selesai. Hapus folder public/themes/nusantara kalau tidak dipakai lagi."
   exit 0
