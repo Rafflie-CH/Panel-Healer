@@ -22,7 +22,14 @@ THEME_SRC="$SRC/nusantara"
 DEST="$PANEL_DIR/public/themes/nusantara"
 BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
 MARKER="themes/nusantara/nusantara.css"
-V="10"
+V="9"
+
+# Reviactyl (aurora) theme source — one level above this installer
+REVI_SRC="$(cd "$SRC/.." && pwd)/aurora.css"
+REVI_DEST_DIR="$PANEL_DIR/public/themes/custom"
+REVI_DEST="$REVI_DEST_DIR/aurora.css"
+REVI_MARKER="themes/custom/aurora.css"
+REVI_TAG='    <link rel="stylesheet" href="/themes/custom/aurora.css?v=1">'
 
 c_ok()   { printf '\033[32m  ✓ %s\033[0m\n' "$1"; }
 c_info() { printf '\033[36m  → %s\033[0m\n' "$1"; }
@@ -46,25 +53,40 @@ echo
 echo "  NUSANTARA THEME — installer"
 echo "  ---------------------------"
 
-if [[ ! -d "$PANEL_DIR" ]]; then
-  c_info "Panel tidak ditemukan, mengunduh Reviactyl terbaru..."
-  mkdir -p "$PANEL_DIR"
-  cd /tmp
-  if curl -fsSL -o /tmp/reviactyl-panel.tar.gz https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz; then
-    tar -xzf /tmp/reviactyl-panel.tar.gz -C "$PANEL_DIR"
-    chmod -R 755 "$PANEL_DIR/storage" "$PANEL_DIR/bootstrap/cache" 2>/dev/null || true
-    c_ok "Reviactyl terpasang di $PANEL_DIR"
-  else
-    c_err "gagal mengunduh Reviactyl; pasang panel manual lalu jalankan installer lagi"
-    exit 1
-  fi
-fi
-
 [[ -d "$PANEL_DIR" ]] || { c_err "folder panel tidak ditemukan: $PANEL_DIR"; exit 1; }
 [[ -d "$THEME_SRC" ]] || { c_err "folder 'nusantara' tidak ada di sebelah install.sh"; exit 1; }
 [[ -f "$BLADE" ]]     || { c_err "wrapper.blade.php tidak ditemukan"; exit 1; }
 
 command -v php >/dev/null || { c_err "php tidak ditemukan di PATH"; exit 1; }
+
+# --- Reviactyl (aurora) theme (baseline) -----------------------------------
+if [[ -f "$REVI_SRC" ]]; then
+  c_info "pasang tema dasar Reviactyl (aurora)"
+  mkdir -p "$REVI_DEST_DIR"
+  install -m 0644 "$REVI_SRC" "$REVI_DEST"
+  if grep -qF "$REVI_MARKER" "$BLADE"; then
+    sed -i "s|$REVI_MARKER?v=[0-9]*|$REVI_MARKER?v=1|" "$BLADE"
+  else
+    cp -a "$BLADE" "$BLADE.bak-nusantara"
+    python3 - "$BLADE" "$REVI_TAG" <<'PY'
+import sys, io
+path, tag = sys.argv[1], sys.argv[2]
+src = io.open(path, encoding="utf-8").read()
+if "</head>" in src:
+    src = src.replace("</head>", tag + "\n</head>", 1)
+elif "<head>" in src:
+    src = src.replace("<head>", "<head>\n" + tag, 1)
+else:
+    sys.exit("[aurora] tidak menemukan <head> di wrapper")
+io.open(path, "w", encoding="utf-8").write(src)
+print("[aurora] <link> injected into wrapper.blade.php")
+PY
+  fi
+  c_ok "Reviactyl (aurora) terpasang"
+else
+  c_err "sumber aurora.css tidak ditemukan ($REVI_SRC)"
+  exit 1
+fi
 
 c_info "menyalin aset tema ke $DEST"
 mkdir -p "$DEST"
@@ -74,12 +96,16 @@ c_ok "aset tema terpasang ($(find "$DEST" -type f | wc -l) berkas)"
 
 # --- Dev Studio (opsional) ---------------------------------------------------
 if [[ -f "$SRC/dev-studio/dev-studio.blade.php" ]]; then
-  mkdir -p "$PANEL_DIR/resources/views/nusantara" \
-           "$PANEL_DIR/app/Http/Controllers/Nusantara"
-  cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
-  cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/" 2>/dev/null || true
-  cp -a "$SRC/dev-studio/nusantara.routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
-  c_ok "Dev Studio disalin/diperbarui (route perlu di-require manual di routes/base.php)"
+  if [[ -d "$PANEL_DIR/resources/views/nusantara" ]]; then
+    c_info "Dev Studio sudah ada, dilewati (tidak menimpa)"
+  else
+    mkdir -p "$PANEL_DIR/resources/views/nusantara" \
+             "$PANEL_DIR/app/Http/Controllers/Nusantara"
+    cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
+    cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/" 2>/dev/null || true
+    cp -a "$SRC/dev-studio/nusantara.routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
+    c_ok "Dev Studio disalin (route perlu di-require manual di routes/base.php)"
+  fi
 fi
 
 # --- sisipkan aset ke wrapper ------------------------------------------------

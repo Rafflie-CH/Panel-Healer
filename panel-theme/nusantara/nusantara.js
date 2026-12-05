@@ -1,7 +1,7 @@
 /* ==========================================================================
    NUSANTARA · Theme for RafzHost
    Enhancement layer: branding, dashboard hero, reveal, scroll progress.
-   Dibuat di Indonesia sama RafzHost — t.me/rafzbotz
+   Dibuat di Indonesia oleh RafzHost — t.me/rafzbotz
    ========================================================================== */
 (function () {
     'use strict';
@@ -78,8 +78,8 @@
         hero.innerHTML =
             '<p class="nz-eyebrow">Panel Nusantara · RafzHost</p>' +
             '<h2>Selamat datang, <em class="nz-name">Sobat RafzHost</em></h2>' +
-            '<p>Kelola server, pantau resource, atur akun, semua di satu tempat. Tema Nusantara buatan Indonesia, ' +
-            'biar makin enak dipakai.</p>' +
+            '<p>Kelola server, pantauin resource, dan atur akun di satu panel. Tema Nusantara dibuat di Indonesia ' +
+            'biar pengalaman panel lebih rapi, cepat, dan enak dipakai.</p>' +
             '<div class="nz-hero-row">' +
             '<a class="nz-btn nz-btn-gold" href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">Butuh bantuan? Telegram</a>' +
             '<a class="nz-btn nz-btn-ghost" href="/account">Pengaturan akun</a>' +
@@ -120,7 +120,7 @@
         strip.className = 'nz-footer-brand';
         strip.innerHTML =
             '<span class="nz-flag" aria-hidden="true"></span>' +
-            '<span>Dibuat di Indonesia sama <b>RafzHost</b></span>' +
+            '<span>Dibuat di Indonesia oleh <b>RafzHost</b></span>' +
             '<span aria-hidden="true">·</span>' +
             '<a href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">t.me/rafzbotz</a>' +
             '<span aria-hidden="true">·</span>' +
