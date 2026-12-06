@@ -125,7 +125,7 @@ install_reviactyl() {
 
 # --------------------------------------------------------------- uninstall ---
 if [[ "${1:-}" == "--uninstall" ]]; then
-  PANEL_DIR="/var/www/pterodactyl"
+  PANEL_DIR="${2:-/var/www/pterodactyl}"
   BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
   if [[ -f "$BLADE.bak-nusantara" ]]; then
     cp -a "$BLADE.bak-nusantara" "$BLADE"; c_ok "wrapper dibalikin dari backup"
@@ -135,7 +135,9 @@ if [[ "${1:-}" == "--uninstall" ]]; then
   fi
   rm -f "$CRON_FILE" 2>/dev/null || true
   rm -f "$PANEL_DIR/public/themes/custom/aurora.css"
-  (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true)
+  if [[ -d "$PANEL_DIR" ]]; then
+    (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true)
+  fi
   c_ok "selesai. Folder public/themes/nusantara bisa lu hapus manual."
   exit 0
 fi
