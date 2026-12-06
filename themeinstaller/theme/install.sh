@@ -25,7 +25,7 @@ MARKER="themes/nusantara/nusantara.css"
 V="10"
 
 # Reviactyl (aurora) theme source — one level above this installer
-REVI_SRC="$(cd "$SRC/.." && pwd)/aurora.css"
+REVI_SRC="$SRC/aurora.css"
 REVI_DEST_DIR="$PANEL_DIR/public/themes/custom"
 REVI_DEST="$REVI_DEST_DIR/aurora.css"
 REVI_MARKER="themes/custom/aurora.css"
@@ -104,16 +104,28 @@ c_ok "aset tema terpasang ($(find "$DEST" -type f | wc -l) berkas)"
 
 # --- Dev Studio (opsional) ---------------------------------------------------
 if [[ -f "$SRC/dev-studio/dev-studio.blade.php" ]]; then
-  if [[ -d "$PANEL_DIR/resources/views/nusantara" ]]; then
-    c_info "Dev Studio sudah ada, dilewati (tidak menimpa)"
-  else
-    mkdir -p "$PANEL_DIR/resources/views/nusantara" \
-             "$PANEL_DIR/app/Http/Controllers/Nusantara"
-    cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
-    cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/" 2>/dev/null || true
-    cp -a "$SRC/dev-studio/nusantara-routes.php" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
-    c_ok "Dev Studio disalin (route perlu di-require manual di routes/base.php)"
+  mkdir -p "$PANEL_DIR/resources/views/nusantara" \
+           "$PANEL_DIR/app/Http/Controllers/Nusantara"
+  cp -a "$SRC/dev-studio/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
+  if [[ -f "$SRC/dev-studio/DevStudioController.php" ]]; then cp -a "$SRC/dev-studio/DevStudioController.php" "$PANEL_DIR/app/Http/Controllers/Nusantara/"; fi
+  if [[ -f "$SRC/dev-studio/nusantara-routes.php" ]]; then cp -a "$SRC/dev-studio/nusantara-routes.php" "$PANEL_DIR/routes/nusantara.php"; fi
+  BASE_ROUTES="$PANEL_DIR/routes/base.php"
+  if [[ -f "$BASE_ROUTES" ]] && ! grep -qF "nusantara.php" "$BASE_ROUTES"; then
+    cp -a "$BASE_ROUTES" "$BASE_ROUTES.bak-nusantara"
+    python3 - "$BASE_ROUTES" <<'PY'
+import io, sys
+path = sys.argv[1]
+src = io.open(path, encoding="utf-8").read()
+req = "require __DIR__.'/nusantara.php';\n"
+if "<?php" in src:
+    src = src.replace("<?php", "<?php\n" + req, 1)
+else:
+    sys.exit("[nusantara] tidak menemukan <?php di routes/base.php")
+io.open(path, "w", encoding="utf-8").write(src)
+print("[nusantara] routes/nusantara.php di-require dari routes/base.php")
+PY
   fi
+  c_ok "Dev Studio dipasang (view, controller, routes, base.php)"
 fi
 
 # --- sisipkan aset ke wrapper ------------------------------------------------

@@ -1,0 +1,304 @@
+/* ==========================================================================
+   VYNT PANEL — "Aurora" v2  (premium, Polaris/NectraUI-inspired)
+   Base   : Designify preset "Midnight" (indigo + slate) + this layer.
+   Font   : Plus Jakarta Sans (loaded below). To keep Designify's font choice,
+            delete the "FONT OVERRIDE" block near the bottom.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --aurora-violet: 139 92 246;     /* indigo-violet */
+  --aurora-cyan:   34 211 238;     /* cyan accent   */
+  --aurora-pink:   236 72 153;     /* warm accent   */
+  --aurora-emerald: 52 211 153;    /* success glow  */
+  --aurora-radius: var(--radius, 14px);
+  --aurora-line:   rgb(255 255 255 / 0.07);
+  --aurora-glass:  rgb(255 255 255 / 0.04);
+  --aurora-blur:   14px;
+}
+
+/* ---------- 0. FONT OVERRIDE (remove this block to use Designify font) ---------- */
+body, button, input, textarea, select, table, th, td {
+  font-family: 'Plus Jakarta Sans', var(--font-family, 'Inter', system-ui, sans-serif) !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* ---------- 1. BACKGROUND — aurora + faint dot grid ---------- */
+html, body { background-color: rgb(var(--color-900, 15 23 42)); }
+
+body {
+  background-image:
+    radial-gradient(1100px 620px at 8% -12%,  rgb(var(--aurora-violet) / 0.34), transparent 60%),
+    radial-gradient(820px 520px at 94% -4%,   rgb(var(--aurora-cyan)   / 0.22), transparent 62%),
+    radial-gradient(760px 520px at 58% 112%,  rgb(var(--aurora-pink)   / 0.14), transparent 66%),
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.035) 1px, transparent 0);
+  background-size: auto, auto, auto, 26px 26px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* top hairline */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 9999;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgb(var(--aurora-violet) / 0.9) 25%,
+    rgb(var(--aurora-cyan) / 0.9) 50%,
+    rgb(var(--aurora-pink) / 0.9) 75%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* ---------- 2. TOP BAR — glass, blur, hairline ---------- */
+header {
+  background-color: rgb(var(--color-900) / 0.55) !important;
+  backdrop-filter: blur(var(--aurora-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--aurora-blur)) saturate(150%);
+  border-bottom: 1px solid var(--aurora-line) !important;
+  box-shadow: 0 10px 30px -20px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- 3. SIDEBAR — glass, floating feel, line-style active ---------- */
+aside {
+  background-image: linear-gradient(180deg,
+    rgb(var(--color-900) / 0.78),
+    rgb(var(--color-900) / 0.94));
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-right: 1px solid var(--aurora-line) !important;
+}
+
+aside a, aside button {
+  position: relative;
+  border-radius: calc(var(--aurora-radius) * 0.55);
+  transition: background-color .18s ease, color .18s ease, transform .18s ease, padding-left .18s ease;
+}
+
+/* left accent bar = NectraUI "line" nav style */
+aside a::before, aside button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24%;
+  height: 52%;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgb(var(--aurora-violet)), rgb(var(--aurora-cyan)));
+  opacity: 0;
+  transform: scaleY(.35);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+aside a:hover::before, aside button:hover::before,
+aside a[aria-current="page"]::before,
+aside a.active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+aside a:hover, aside button:hover {
+  background-color: rgb(var(--aurora-violet) / 0.10) !important;
+  transform: translateX(2px);
+}
+
+aside a[aria-current="page"], aside a.active {
+  background-color: rgb(var(--aurora-violet) / 0.16) !important;
+  color: rgb(var(--aurora-cyan)) !important;
+  font-weight: 600;
+}
+
+/* ---------- 4. BUTTONS — gradient + glow + lift ---------- */
+button, a[class*="bg-reviactyl"], [class*="bg-reviactyl"][class*="rounded"] {
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease, background-color .16s ease;
+}
+
+button[class*="bg-reviactyl"], a[class*="bg-reviactyl"] {
+  background-image: linear-gradient(135deg, rgb(var(--aurora-violet)), rgb(var(--aurora-cyan))) !important;
+  border: 0 !important;
+  box-shadow: 0 8px 24px -8px rgb(var(--aurora-violet) / 0.7);
+  letter-spacing: .01em;
+  font-weight: 600;
+}
+
+button[class*="bg-reviactyl"]:hover, a[class*="bg-reviactyl"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08) saturate(1.05);
+  box-shadow: 0 14px 32px -8px rgb(var(--aurora-violet) / 0.85);
+}
+
+button[class*="bg-reviactyl"]:active, a[class*="bg-reviactyl"]:active {
+  transform: translateY(0) scale(.98);
+}
+
+button[class*="bg-danger"] {
+  box-shadow: 0 6px 20px -8px rgb(var(--color-danger) / 0.7);
+}
+
+button[class*="bg-success"] {
+  background-image: linear-gradient(135deg, rgb(var(--aurora-emerald)), rgb(var(--aurora-cyan))) !important;
+  box-shadow: 0 6px 20px -8px rgb(var(--aurora-emerald) / 0.6);
+}
+
+/* ---------- 5. CARDS / SURFACES — frosted glass ---------- */
+[class*="rounded-ui"][class*="bg-gray-8"],
+[class*="rounded-ui"][class*="bg-gray-9"],
+[class*="rounded-ui"][class*="bg-neutral-8"],
+[class*="rounded-ui"][class*="bg-neutral-9"] {
+  background-color: rgb(var(--color-800) / 0.5) !important;
+  background-image: linear-gradient(165deg, var(--aurora-glass), transparent 58%);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid var(--aurora-line) !important;
+  border-radius: var(--aurora-radius) !important;
+  box-shadow: 0 22px 48px -30px rgb(0 0 0 / 0.9);
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+
+[class*="rounded-ui"][class*="bg-gray-8"]:hover,
+[class*="rounded-ui"][class*="bg-gray-9"]:hover {
+  border-color: rgb(var(--aurora-violet) / 0.4) !important;
+  box-shadow: 0 26px 56px -28px rgb(var(--aurora-violet) / 0.5);
+}
+
+/* ---------- 6. SERVER CARDS (dashboard) — tile with lift + status glow ---------- */
+a[href^="/server/"] {
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  position: relative;
+}
+
+a[href^="/server/"]:hover {
+  transform: translateY(-3px);
+  border-color: rgb(var(--aurora-cyan) / 0.45) !important;
+  box-shadow: 0 18px 40px -18px rgb(var(--aurora-cyan) / 0.6);
+}
+
+/* status dot pulse for online indicators */
+[class*="bg-success"][class*="rounded-full"],
+[class*="bg-green"][class*="rounded-full"] {
+  box-shadow: 0 0 0 0 rgb(var(--aurora-emerald) / 0.7);
+  animation: aurora-pulse 2.2s ease-out infinite;
+}
+
+@keyframes aurora-pulse {
+  0%   { box-shadow: 0 0 0 0 rgb(var(--aurora-emerald) / 0.7); }
+  70%  { box-shadow: 0 0 0 8px rgb(var(--aurora-emerald) / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(var(--aurora-emerald) / 0); }
+}
+
+/* ---------- 7. FORMS — dark fields, cyan focus ring ---------- */
+input, textarea, select {
+  background-color: rgb(var(--color-900) / 0.6) !important;
+  border: 1px solid rgb(255 255 255 / 0.09) !important;
+  border-radius: calc(var(--aurora-radius) * 0.6) !important;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+input:hover, textarea:hover, select:hover {
+  border-color: rgb(var(--aurora-violet) / 0.45) !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  border-color: rgb(var(--aurora-cyan) / 0.8) !important;
+  box-shadow: 0 0 0 3px rgb(var(--aurora-cyan) / 0.16);
+  background-color: rgb(var(--color-900) / 0.85) !important;
+}
+
+::placeholder { color: rgb(var(--color-400) / 0.75); }
+
+/* ---------- 8. TABLES ---------- */
+table thead th {
+  font-size: .72rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgb(var(--color-400));
+  border-bottom: 1px solid var(--aurora-line) !important;
+  font-weight: 600;
+}
+
+table tbody tr { transition: background-color .14s ease; }
+table tbody tr:hover { background-color: rgb(var(--aurora-violet) / 0.07); }
+
+/* ---------- 9. SCROLLBARS ---------- */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--aurora-violet) / 0.55) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgb(var(--aurora-violet) / 0.75), rgb(var(--aurora-cyan) / 0.6));
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgb(var(--aurora-violet)), rgb(var(--aurora-cyan)));
+  background-clip: padding-box;
+}
+
+/* ---------- 10. LOGIN / AUTH — floating glass card ---------- */
+body:has(input[type="password"]) form,
+body[class*="login"] form {
+  background-color: rgb(var(--color-900) / 0.55) !important;
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--aurora-line) !important;
+  border-radius: var(--aurora-radius) !important;
+  box-shadow: 0 36px 80px -40px rgb(var(--aurora-violet) / 0.95);
+}
+
+/* ---------- 11. STAT / KPI NUMBERS — gradient text ---------- */
+[class*="text-2xl"][class*="font-bold"],
+[class*="text-3xl"][class*="font-bold"],
+h1, h2 {
+  background: linear-gradient(120deg, #fff 0%, rgb(var(--aurora-cyan)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* keep body text readable (override the gradient above for paragraphs) */
+p, span, li, td, th, label, small, a:not([class*="bg-"]) {
+  -webkit-text-fill-color: initial;
+}
+
+/* ---------- 12. COMMAND PALETTE (Ctrl+K) hint styling ---------- */
+kbd {
+  font-family: 'Plus Jakarta Sans', monospace !important;
+  background: rgb(var(--color-800) / 0.8);
+  border: 1px solid var(--aurora-line);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: .72rem;
+  color: rgb(var(--color-300));
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+
+/* ---------- 13. ANNOUNCEMENT / ALERT BANNERS ---------- */
+[class*="border-l-4"], [class*="border-l-2"] {
+  border-left-color: rgb(var(--aurora-violet)) !important;
+}
+
+/* ---------- 14. SELECTION + FOCUS ---------- */
+::selection { background: rgb(var(--aurora-violet) / 0.45); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid rgb(var(--aurora-cyan) / 0.85);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- 15. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .001ms !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
