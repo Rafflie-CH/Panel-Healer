@@ -159,6 +159,9 @@
         'unreachable': 'ga kejangkau',
         'documentation': 'dokumentasi',
         'channel': 'channel',
+        'release channel': 'channel rilis',
+        'agent nodes': 'node agent',
+        'agent node': 'node agent',
         'stable': 'stabil',
         'beta': 'beta',
         'native': 'native',
@@ -238,7 +241,13 @@
         ['under construction', 'lagi dibangun'],
         ['last updated', 'terakhir diupdate'],
         ['never updated', 'belum pernah diupdate'],
-        ['powered by', 'ditenagain oleh']
+        ['powered by', 'ditenagain oleh'],
+        ['review the installed versions', 'cek versi yang kepasang'],
+        ['installed versions', 'versi kepasang'],
+        ['changing channels never downgrades installed software', 'ganti channel ga bakal nurunin versi'],
+        ['beta includes beta and release candidate previews', 'beta isinya versi beta + kandidat rilis'],
+        ['stable releases', 'rilis stabil'],
+        ['automatic updates', 'update otomatis']
     ];
 
     var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, KBD: 1, SVG: 1, PATH: 1, IFRAME: 1, NOSCRIPT: 1 };

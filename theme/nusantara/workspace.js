@@ -102,10 +102,20 @@
         try { sessionStorage.setItem('nz:tabs', JSON.stringify(tabs.slice(-6))); } catch (e) {}
     }
     function titleFor(p) {
-        if (p === '/') return 'Dasbor';
-        if (p.indexOf('/account') === 0) return 'Akun';
-        if (p.indexOf('/admin') === 0) return 'Admin';
-        if (p.indexOf('/dev-studio') === 0) return 'Dev Studio';
+        var map = {
+            '/': 'Dasbor',
+            '/account': 'Akun',
+            '/account/api': 'Akun · API',
+            '/account/ssh': 'Akun · SSH',
+            '/account/activity': 'Akun · Aktivitas',
+            '/dev-studio': 'Dev Studio',
+            '/admin': 'Admin',
+            '/admin/servers': 'Server',
+            '/admin/users': 'Pengguna',
+            '/admin/settings': 'Setelan',
+            '/admin/software-updates': 'Update panel'
+        };
+        if (map[p]) return map[p];
         if (p.indexOf('/server/') === 0) return 'Server';
         return p.replace(/^\//, '').split('/')[0] || 'Dasbor';
     }
