@@ -144,6 +144,6 @@ window.NZ_DS = {
     csrf: @json(csrf_token()),
 };
 </script>
-<script src="/themes/nusantara/dev-studio.js?v=12"></script>
+<script src="/themes/nusantara/dev-studio.js?v=13"></script>
 </body>
 </html>

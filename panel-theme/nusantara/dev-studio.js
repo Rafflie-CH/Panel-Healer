@@ -706,7 +706,9 @@
             var tb = $('ds-tree-toggle'), ab = $('ds-ai-toggle');
             var tree = document.querySelector('.ds-tree');
             if (tb) tb.classList.toggle('ds-btn-active', tree && tree.dataset.open === 'true');
-            if (ab) ab.classList.toggle('ds-btn-active', $('ds-ai').dataset.open !== 'false');
+            var aiPanel = $('ds-ai');
+            var aiOpen = aiPanel && (aiPanel.dataset.open || 'false') === 'true' && aiPanel.style.display !== 'none';
+            if (ab) ab.classList.toggle('ds-btn-active', !!aiOpen);
         })();
         $('ds-ai-clear').addEventListener('click', function () {
             ai.history = []; saveAI(); chatEl().innerHTML = ''; pushMessage('assistant', 'Percakapan dibersihkan. Siap membantu.');
