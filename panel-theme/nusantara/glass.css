@@ -35,14 +35,14 @@ div[class~="max-w-112.5"] > div[class~="rounded-ui"][class~="p-5"] {
 
 /* the specular overlay needs a local stacking context — cards only, so fixed
    chrome (top bar, sidebar dock, mobile bar) keeps its own positioning */
-div[class~="rounded-ui"][class~="border"],
+div[class~="rounded-ui"][class~="border"]:not(.absolute):not(.fixed),
 div[class~="max-w-112.5"] > div[class~="rounded-ui"][class~="p-5"] {
     position: relative;
     isolation: isolate;
 }
 
 /* specular top edge + inner light */
-div[class~="rounded-ui"][class~="border"]::after,
+div[class~="rounded-ui"][class~="border"]:not(.absolute):not(.fixed)::after,
 div[class~="max-w-112.5"] > div[class~="rounded-ui"][class~="p-5"]::after {
     content: "";
     position: absolute;

@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\Nusantara\DevStudioController;
+use App\Http\Controllers\Nusantara\ThemePrefsController;
 use Illuminate\Support\Facades\Route;
 
 /*
  | Nusantara routes — registered before the SPA catch-all.
  */
 Route::get('/dev-studio', [DevStudioController::class, 'index'])->name('nusantara.dev-studio');
+
+Route::get('/nusantara/prefs', [ThemePrefsController::class, 'show'])->name('nusantara.prefs.show');
+Route::post('/nusantara/prefs', [ThemePrefsController::class, 'save'])->name('nusantara.prefs.save');

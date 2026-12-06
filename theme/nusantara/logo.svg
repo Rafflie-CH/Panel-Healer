@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-label="RafzHost Nusantara">
+  <defs>
+    <linearGradient id="nzGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7D699"/>
+      <stop offset="0.5" stop-color="#E3B04B"/>
+      <stop offset="1" stop-color="#C08420"/>
+    </linearGradient>
+    <linearGradient id="nzInk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12304D"/>
+      <stop offset="1" stop-color="#07182A"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="22" width="74" height="74" rx="22" fill="url(#nzInk)" stroke="url(#nzGold)" stroke-width="2.5"/>
+  <path d="M31 76V40h17a11.5 11.5 0 0 1 0 23h-9l16 13" fill="none" stroke="url(#nzGold)" stroke-width="5.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="66" cy="40" r="3.4" fill="#E3B04B"/>
+
+  <text x="100" y="62" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="40"
+        font-weight="800" letter-spacing="0.5" fill="url(#nzGold)">RAFZHOST</text>
+  <text x="101" y="88" font-family="'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif" font-size="14"
+        font-weight="600" letter-spacing="8.5" fill="#B08028">NUSANTARA</text>
+</svg>

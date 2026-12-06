@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.css">
-    <link rel="stylesheet" href="/themes/nusantara/dev-studio.css?v=2">
+    <link rel="stylesheet" href="/themes/nusantara/dev-studio.css?v=12">
 </head>
 <body>
 <div class="ds-shell">
@@ -26,8 +26,8 @@
         </div>
         <div class="ds-top-end">
             <button id="ds-ai-settings" class="ds-btn ghost" title="Pengaturan provider AI"><span class="full">Provider AI</span><span class="short">⚙ AI</span></button>
-            <button id="ds-tree-toggle" class="ds-btn ghost only-mobile" title="Berkas">Berkas</button>
-            <button id="ds-ai-toggle" class="ds-btn gold">AI Agent</button>
+            <button id="ds-tree-toggle" class="ds-btn ghost only-mobile" title="Berkas" aria-pressed="false">Berkas</button>
+            <button id="ds-ai-toggle" class="ds-btn" aria-pressed="false">AI Agent</button>
             <a class="ds-btn ghost" href="/">Panel</a>
         </div>
     </header>
@@ -144,6 +144,6 @@ window.NZ_DS = {
     csrf: @json(csrf_token()),
 };
 </script>
-<script src="/themes/nusantara/dev-studio.js?v=1"></script>
+<script src="/themes/nusantara/dev-studio.js?v=12"></script>
 </body>
 </html>

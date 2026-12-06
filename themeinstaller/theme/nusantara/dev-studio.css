@@ -432,7 +432,7 @@ body {
 @media (max-width: 1180px) {
     .ds-main { grid-template-columns: 210px minmax(0, 1fr) 320px; }
 }
-@media (max-width: 980px) {
+@media (max-width: 980px), (pointer: coarse) {
     .ds-main { grid-template-columns: 1fr; }
     .ds-tree { display: none; }
     .ds-ai { position: fixed; inset: 62px 0 0 0; z-index: 20; }
@@ -442,14 +442,13 @@ body {
 }
 
 /* ---------- small screens ---------- */
-@media (max-width: 980px) {
+@media (max-width: 980px), (pointer: coarse) {
     .ds-badge { display: none; }
     #ds-connect { display: none; }
     .ds-top { gap: 8px; padding: 0 10px; height: 56px; }
     .ds-brand img { height: 22px; }
     .ds-top select { max-width: 118px; font-size: 11px; padding: 6px 8px; }
     .ds-top-end .ds-btn { padding: 6px 9px; font-size: 11px; }
-    .ds-top-end a.ds-btn { display: none; }
     .ds-ai { top: 56px; }
     .ds-ai[data-open="false"] { display: none; }
 }
@@ -521,7 +520,7 @@ body {
 /* ---------- mobile toolbar & file drawer ---------- */
 .ds-btn .short { display: none; }
 .only-mobile { display: none; }
-@media (max-width: 980px) {
+@media (max-width: 980px), (pointer: coarse) {
     .only-mobile { display: inline-flex; }
     .ds-btn .full { display: none; }
     .ds-btn .short { display: inline; }

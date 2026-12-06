@@ -482,7 +482,7 @@
             btn.textContent = 'Terapkan ke editor';
             btn.addEventListener('click', function () {
                 var tab = activeTab();
-                if (!tab) { notice('Buka berkas dulu sebelum terapkan kode', true); return; }
+                if (!tab) { notice('Buka berkas dulu sebelum menerapkan kode', true); return; }
                 cm.setValue(extra.code);
                 notice('Kode diterapkan — simpan dengan Ctrl+S');
             });
@@ -494,9 +494,9 @@
     }
 
     function systemPrompt(fileTab) {
-        var base = 'Gw adalah Rafz AI, asisten coding di panel RafzHost Nusantara. ' +
-            'Jawab ringkas dalam Bahasa Indonesia, pakai blok kode buat tiap kode. ' +
-            'Jangan mengarang API yang gak ada. Kalau ada risiko keamanan, sebutkan.';
+        var base = 'Kamu adalah Rafz AI, asisten coding di panel RafzHost Nusantara. ' +
+            'Jawab ringkas dalam Bahasa Indonesia, pakai blok kode untuk setiap kode. ' +
+            'Jangan mengarang API yang tidak ada. Jika ada risiko keamanan, sebutkan.';
         if (fileTab) {
             base += '\n\nBerkas aktif: ' + fileTab.path + '\n```\n' + fileTab.content.slice(0, 14000) + '\n```';
         }
@@ -506,7 +506,7 @@
     function send(promptText) {
         if (!ai.base || !ai.model || !ai.key) {
             openAISettings();
-            pushMessage('error', 'Provider AI belum diisi. Isi Base URL, model, dan API key terlebih dahulu.');
+            pushMessage('error', 'Provider AI belum diatur. Isi Base URL, model, dan API key terlebih dahulu.');
             return;
         }
         var include = $('ds-include-file').checked;
@@ -610,10 +610,10 @@
     }
 
     var QUICK = {
-        explain: 'Jelasin cara kerja berkas aktif ini singkat, per bagian.',
+        explain: 'Jelaskan cara kerja berkas aktif ini secara singkat, bagian per bagian.',
         fix: 'Temukan bug pada berkas aktif ini dan berikan versi perbaikannya lengkap.',
-        refactor: 'Refactor berkas aktif ini biar lebih bersih, aman, dan gampang dibaca tanpa ngubah perilaku.',
-        test: 'Buat unit test untuk fungsi utama di berkas aktif ini.',
+        refactor: 'Refactor berkas aktif ini agar lebih bersih, aman, dan mudah dibaca tanpa mengubah perilaku.',
+        test: 'Buatkan unit test untuk fungsi utama pada berkas aktif ini.',
         review: 'Review berkas aktif ini: masalah keamanan, performa, dan gaya kode. Urutkan dari paling penting.',
         optimize: 'Optimalkan berkas aktif ini untuk performa dan penggunaan memori, jelaskan perubahannya.'
     };
@@ -673,8 +673,17 @@
         $('ds-ai-settings').addEventListener('click', openAISettings);
         $('ds-tree-toggle').addEventListener('click', function () {
             var tree = document.querySelector('.ds-tree');
-            tree.dataset.open = tree.dataset.open === 'true' ? 'false' : 'true';
-            this.classList.toggle('ds-btn-active', tree.dataset.open === 'true');
+            var openTree = tree.dataset.open !== 'true';
+            tree.dataset.open = String(openTree);
+            this.classList.toggle('ds-btn-active', openTree);
+            this.setAttribute('aria-pressed', String(openTree));
+            if (openTree && window.matchMedia('(max-width: 980px), (pointer: coarse)').matches) {
+                var aiPanel = $('ds-ai'), aiBtn = $('ds-ai-toggle');
+                if (aiPanel && aiBtn) {
+                    aiPanel.dataset.open = 'false'; aiPanel.style.display = 'none';
+                    aiBtn.classList.remove('ds-btn-active'); aiBtn.setAttribute('aria-pressed', 'false');
+                }
+            }
             this.blur();
         });
         $('ds-ai-toggle').addEventListener('click', function () {
@@ -683,10 +692,24 @@
             panel.dataset.open = String(!open);
             panel.style.display = open ? 'none' : 'flex';
             this.classList.toggle('ds-btn-active', !open);
+            this.setAttribute('aria-pressed', String(!open));
+            if (!open && window.matchMedia('(max-width: 980px), (pointer: coarse)').matches) {
+                var treeEl = document.querySelector('.ds-tree'), treeBtn = $('ds-tree-toggle');
+                if (treeEl && treeBtn) {
+                    treeEl.dataset.open = 'false';
+                    treeBtn.classList.remove('ds-btn-active'); treeBtn.setAttribute('aria-pressed', 'false');
+                }
+            }
             this.blur();
         });
+        (function initPanelButtons() {
+            var tb = $('ds-tree-toggle'), ab = $('ds-ai-toggle');
+            var tree = document.querySelector('.ds-tree');
+            if (tb) tb.classList.toggle('ds-btn-active', tree && tree.dataset.open === 'true');
+            if (ab) ab.classList.toggle('ds-btn-active', $('ds-ai').dataset.open !== 'false');
+        })();
         $('ds-ai-clear').addEventListener('click', function () {
-            ai.history = []; saveAI(); chatEl().innerHTML = ''; pushMessage('assistant', 'Percakapan bersihkan. Siap bantu.');
+            ai.history = []; saveAI(); chatEl().innerHTML = ''; pushMessage('assistant', 'Percakapan dibersihkan. Siap membantu.');
         });
         $('ds-send').addEventListener('click', function () { send(); });
         $('ds-prompt').addEventListener('keydown', function (e) {
@@ -694,7 +717,7 @@
         });
         document.querySelectorAll('.ds-ai-quick button').forEach(function (b) {
             b.addEventListener('click', function () {
-                if (!activeTab()) { notice('Buka berkas dulu biar AI punya konteks', true); return; }
+                if (!activeTab()) { notice('Buka berkas dulu agar AI punya konteks', true); return; }
                 send(QUICK[b.dataset.act]);
             });
         });
@@ -719,8 +742,8 @@
 
         var sel = $('ds-server');
         if (!CFG.servers.length) {
-            sel.innerHTML = '<option value="">Gak ada server</option>';
-            pushMessage('error', 'Akun ini belum punya server. Buat server dulu di panel, lalu balik lagi ke Dev Studio.');
+            sel.innerHTML = '<option value="">Tidak ada server</option>';
+            pushMessage('error', 'Akun ini belum punya server. Buat server dulu di panel, lalu kembali ke Dev Studio.');
             return;
         }
         var phone = window.matchMedia('(max-width: 980px)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') || window.matchMedia('(pointer: coarse)').matches;
@@ -734,7 +757,7 @@
             panel.style.display = 'none';
         }
         renderTree();
-        pushMessage('assistant', 'Halo! Aku **Rafz AI**. Buka berkas di kiri, lalu minta aku jelasin, perbaiki, atau tulis kode. Atur provider lewat tombol **Provider AI**.');
+        pushMessage('assistant', 'Halo! Aku **Rafz AI**. Buka berkas di kiri, lalu minta aku menjelaskan, memperbaiki, atau menulis kode. Atur provider lewat tombol **Provider AI**.');
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

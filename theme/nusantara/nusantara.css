@@ -1,0 +1,872 @@
+/* ==========================================================================
+   NUSANTARA · Theme for RafzHost
+   Dibuat di Indonesia oleh RafzHost — t.me/rafzbotz
+   Palet: Laut Nusantara (navy), Emas Sriwijaya (gold), Toska (teal)
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+:root {
+    --nz-ink: #05101c;
+    --nz-ink-2: #081726;
+    --nz-surface: #0a1b2c;
+    --nz-surface-2: #0e2237;
+    --nz-line: rgba(148, 178, 205, 0.14);
+    --nz-line-strong: rgba(148, 178, 205, 0.24);
+    --nz-gold: #e3b04b;
+    --nz-gold-soft: #f7d699;
+    --nz-gold-deep: #c98f26;
+    --nz-teal: #23b5a0;
+    --nz-coral: #e2674b;
+    --nz-text: #e9f1f8;
+    --nz-muted: #8fa6bc;
+    --nz-radius: 18px;
+    --nz-shadow: 0 24px 60px -34px rgba(0, 0, 0, 0.85);
+    --nz-font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --nz-batik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cg fill='none' stroke='%23E3B04B' stroke-opacity='0.5' stroke-width='1.1'%3E%3Ccircle cx='32' cy='32' r='24'/%3E%3Ccircle cx='96' cy='32' r='24'/%3E%3Ccircle cx='32' cy='96' r='24'/%3E%3Ccircle cx='96' cy='96' r='24'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3Ccircle cx='96' cy='32' r='9'/%3E%3Ccircle cx='32' cy='96' r='9'/%3E%3Ccircle cx='96' cy='96' r='9'/%3E%3Ccircle cx='64' cy='64' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Palette overrides (the panel injects these inline; !important wins) */
+html:root,
+html.dark {
+    --color-primary: 227 176 75 !important;
+    --color-success: 47 163 107 !important;
+    --color-danger: 216 87 63 !important;
+    --color-secondary: 11 27 46 !important;
+    --foreground-primary: 5 16 28 !important;
+    --radius: 18px !important;
+    --font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif !important;
+}
+
+html:root {
+    --color-50: #f4f8fb;
+    --color-100: #dce8f2;
+    --color-200: #b9cee0;
+    --color-300: #8faac2;
+    --color-400: #658199;
+    --color-500: #45647f;
+    --color-600: #2b4a66;
+    --color-700: #183a57;
+    --color-800: #10293f;
+    --color-900: #0a1b2c;
+    --color-950: #05101c;
+}
+
+html.dark {
+    --color-50: 244 248 251 !important;
+    --color-100: 220 232 242 !important;
+    --color-200: 185 206 224 !important;
+    --color-300: 143 170 194 !important;
+    --color-400: 101 129 153 !important;
+    --color-500: 69 100 127 !important;
+    --color-600: 43 74 102 !important;
+    --color-700: 24 58 87 !important;
+    --color-800: 16 41 63 !important;
+    --color-900: 10 27 44 !important;
+    --color-950: 5 16 28 !important;
+}
+
+/* ---------- 2. Base ------------------------------------------------------ */
+html {
+    scrollbar-color: rgba(227, 176, 75, 0.45) transparent;
+}
+
+body {
+    background-color: var(--nz-ink) !important;
+    background-image:
+        radial-gradient(1100px 620px at 12% -8%, rgba(35, 181, 160, 0.14), transparent 62%),
+        radial-gradient(900px 520px at 92% 0%, rgba(227, 176, 75, 0.13), transparent 60%),
+        radial-gradient(1000px 800px at 50% 110%, rgba(24, 58, 87, 0.35), transparent 65%),
+        linear-gradient(180deg, #061322 0%, #05101c 100%) !important;
+    background-attachment: fixed !important;
+    font-family: var(--nz-font) !important;
+    color: var(--nz-text) !important;
+    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--nz-batik);
+    background-size: 168px 168px;
+    opacity: 0.035;
+    mix-blend-mode: screen;
+}
+
+#app {
+    position: relative;
+    z-index: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--nz-font) !important;
+    letter-spacing: -0.018em !important;
+    color: rgb(var(--color-50)) !important;
+}
+
+p, span, div, a, li, label, td, th {
+    font-family: var(--nz-font);
+}
+
+::selection {
+    background: var(--nz-gold) !important;
+    color: #05101c !important;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(227, 176, 75, 0.28), rgba(35, 181, 160, 0.2));
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(227, 176, 75, 0.5); background-clip: padding-box; }
+
+/* ---------- 3. Top bar (layout: accent) ---------------------------------- */
+div.fixed.h-16.w-full {
+    height: 66px !important;
+    background: rgba(7, 21, 35, 0.82) !important;
+    border-bottom: 1px solid var(--nz-line) !important;
+    backdrop-filter: blur(20px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+    box-shadow: 0 14px 40px -30px #000;
+}
+
+div.fixed.h-16.w-full::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(227, 176, 75, 0.55), rgba(35, 181, 160, 0.35), transparent);
+}
+
+div.fixed.h-16.w-full > div {
+    max-width: 1500px;
+    margin-inline: auto;
+    padding-inline: 20px !important;
+}
+
+div.fixed.h-16.w-full a[href="/"] {
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+div.fixed.h-16.w-full a[href="/"] img {
+    height: 32px !important;
+    width: auto !important;
+    max-width: none !important;
+    object-fit: contain;
+    filter: none !important;
+}
+
+div.fixed.h-16.w-full div[class~="pb-5"] { padding-bottom: 0 !important; }
+
+@media (max-width: 1279px) {
+    .nz-brand-note { display: none !important; }
+}
+
+/* announcement tint follows the brand instead of the stock blue */
+[class*="alert-accent"] { --alert-accent: #e3b04b !important; }
+
+input[type="checkbox"] { accent-color: #e3b04b; }
+
+/* search pill inside the top bar */
+div.fixed.h-16.w-full input {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid var(--nz-line) !important;
+    border-radius: 999px !important;
+    padding: 8px 14px !important;
+    font-size: 12.5px !important;
+    color: var(--nz-text) !important;
+}
+div.fixed.h-16.w-full input::placeholder { color: var(--nz-muted) !important; }
+
+/* brand note chip injected by JS */
+.nz-brand-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-inline-start: 10px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(227, 176, 75, 0.28);
+    background: rgba(227, 176, 75, 0.08);
+    color: var(--nz-gold-soft);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.nz-brand-note i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--nz-teal);
+    box-shadow: 0 0 0 3px rgba(35, 181, 160, 0.18);
+}
+
+/* ---------- 4. Sidebar dock --------------------------------------------- */
+div[class~="w-56.25"] {
+    width: 238px !important;
+    border: 1px solid var(--nz-line) !important;
+    border-radius: 20px !important;
+    background: linear-gradient(180deg, rgba(13, 33, 52, 0.92), rgba(8, 23, 38, 0.94)) !important;
+    box-shadow: var(--nz-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+    div[class~="w-56.25"] {
+        top: 82px !important;
+        inset-inline-start: 16px !important;
+        height: calc(100dvh - 98px) !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column;
+    }
+    div[class~="w-56.25"][class~="hidden"] {
+        display: flex !important;
+        flex-direction: column;
+    }
+}
+
+div[class~="w-56.25"] > div:first-child {
+    background: transparent !important;
+    border-bottom: 1px solid var(--nz-line) !important;
+    padding: 14px 16px !important;
+}
+
+.sidebar-label,
+div[class~="w-56.25"] span.label {
+    display: block;
+    margin: 14px 14px 4px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase;
+    color: var(--nz-gold) !important;
+    opacity: 0.85;
+}
+
+div[class~="w-56.25"] a {
+    margin: 2px 10px !important;
+    padding: 9px 12px !important;
+    border-radius: 11px !important;
+    color: #c8d8e6 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+div[class~="w-56.25"] a svg {
+    color: var(--nz-muted);
+    transition: color 0.16s ease;
+}
+
+div[class~="w-56.25"] a:hover {
+    background: rgba(255, 255, 255, 0.045) !important;
+    color: #fff !important;
+    transform: translateX(2px);
+}
+
+div[class~="w-56.25"] a.active,
+div[class~="w-56.25"] a[aria-current="page"] {
+    background: linear-gradient(90deg, rgba(227, 176, 75, 0.16), rgba(227, 176, 75, 0.02)) !important;
+    color: var(--nz-gold-soft) !important;
+    box-shadow: inset 3px 0 0 var(--nz-gold);
+    font-weight: 600 !important;
+}
+
+div[class~="w-56.25"] a.active svg,
+div[class~="w-56.25"] a[aria-current="page"] svg { color: var(--nz-gold) !important; }
+
+/* ---------- 5. Content canvas ------------------------------------------- */
+div.w-full.min-w-0.flex-1.overflow-y-auto {
+    padding-bottom: 40px;
+}
+
+@media (min-width: 1024px) {
+    #app div[class~="pe-1"] {
+        padding-inline-start: 270px !important;
+        padding-inline-end: 26px !important;
+    }
+    div.w-full.min-w-0.flex-1.overflow-y-auto { padding-top: 12px; }
+}
+
+/* keep content tidy and centered */
+[class~="max-w-300"] {
+    max-width: 1180px !important;
+    margin-inline: auto;
+}
+
+/* ---------- 6. Surfaces -------------------------------------------------- */
+[class~="rounded-ui"][class~="border"] {
+    background: linear-gradient(180deg, rgba(14, 34, 55, 0.92), rgba(8, 23, 38, 0.94)) !important;
+    border-color: var(--nz-line) !important;
+    box-shadow: var(--nz-shadow);
+}
+
+header[class~="rounded-ui"] {
+    border-radius: 18px !important;
+}
+
+/* data tables */
+table { width: 100%; }
+thead th {
+    font-size: 10.5px !important;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--nz-muted) !important;
+    font-weight: 700 !important;
+}
+tbody tr { border-color: var(--nz-line) !important; }
+tbody tr:hover { background: rgba(255, 255, 255, 0.025) !important; }
+
+/* modal / dropdown surfaces */
+#modal-portal > div > div,
+[data-dropdown-menu] {
+    border-radius: 18px !important;
+    border: 1px solid var(--nz-line-strong) !important;
+    box-shadow: 0 40px 90px -40px #000 !important;
+}
+
+/* ---------- 7. Controls -------------------------------------------------- */
+button[class~="bg-reviactyl"],
+a[class~="bg-reviactyl"] {
+    background: linear-gradient(180deg, #f0c164, #d9a038) !important;
+    color: #05101c !important;
+    border: 1px solid rgba(255, 233, 190, 0.5) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 10px 24px -12px rgba(227, 176, 75, 0.55);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+button[class~="bg-reviactyl"]:hover,
+a[class~="bg-reviactyl"]:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 16px 32px -14px rgba(227, 176, 75, 0.65);
+}
+button[class~="bg-reviactyl"]:active { transform: translateY(0); }
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    background: rgba(6, 19, 32, 0.85) !important;
+    border: 1px solid var(--nz-line) !important;
+    border-radius: 12px !important;
+    color: var(--nz-text) !important;
+    padding: 9px 12px !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: rgba(227, 176, 75, 0.65) !important;
+    box-shadow: 0 0 0 3px rgba(227, 176, 75, 0.14) !important;
+    outline: none !important;
+}
+
+input::placeholder, textarea::placeholder { color: rgba(143, 166, 188, 0.75) !important; }
+
+/* switches */
+button[role="switch"] { transition: background 0.18s ease; }
+
+/* ---------- 8. Public / login page -------------------------------------- */
+form.flex.w-full {
+    position: relative;
+}
+
+div[class~="max-w-112.5"] {
+    background: linear-gradient(180deg, rgba(11, 29, 47, 0.94), rgba(6, 19, 32, 0.96)) !important;
+    border: 1px solid var(--nz-line-strong) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 50px 120px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    padding: 30px !important;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+
+div[class~="max-w-112.5"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 24px;
+    top: 0;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, transparent, var(--nz-gold), transparent);
+    opacity: 0.85;
+}
+
+.nz-login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--nz-line);
+}
+.nz-login-brand img { height: 36px; width: auto; }
+.nz-login-brand .nz-login-tag {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--nz-gold);
+    border: 1px solid rgba(227, 176, 75, 0.3);
+    border-radius: 999px;
+    padding: 5px 10px;
+    white-space: nowrap;
+}
+
+.nz-login-brand + .nz-login-line {
+    font-size: 12px;
+    color: var(--nz-muted);
+    margin-top: -8px;
+    margin-bottom: 14px;
+}
+
+/* ---------- 9. Brand components ----------------------------------------- */
+.nz-hero {
+    position: relative;
+    overflow: hidden;
+    margin: 4px 0 18px;
+    padding: 26px 26px 24px;
+    border-radius: 22px;
+    border: 1px solid rgba(227, 176, 75, 0.22);
+    background:
+        radial-gradient(800px 320px at 88% -40%, rgba(227, 176, 75, 0.22), transparent 62%),
+        radial-gradient(700px 300px at 0% 120%, rgba(35, 181, 160, 0.18), transparent 60%),
+        linear-gradient(135deg, #0b2137 0%, #071a2c 58%, #0a2033 100%);
+    box-shadow: 0 32px 70px -44px #000;
+    isolation: isolate;
+}
+
+.nz-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--nz-batik);
+    background-size: 148px 148px;
+    opacity: 0.08;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.nz-hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: 26px;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(227, 176, 75, 0.6), transparent);
+    opacity: 0.5;
+}
+
+.nz-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--nz-gold);
+    margin-bottom: 12px;
+}
+.nz-eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--nz-gold));
+}
+
+.nz-hero h2 {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 3.4vw, 34px) !important;
+    font-weight: 800 !important;
+    line-height: 1.12;
+    letter-spacing: -0.03em !important;
+    color: #fff !important;
+}
+.nz-hero h2 em {
+    font-style: normal;
+    background: linear-gradient(100deg, var(--nz-gold-soft), var(--nz-gold) 45%, var(--nz-teal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.nz-hero p {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #a9bfd2 !important;
+}
+
+.nz-hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.nz-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
+}
+.nz-btn:hover { transform: translateY(-1px); }
+.nz-btn-gold {
+    background: linear-gradient(180deg, #f2c56d, #dda43c);
+    color: #05101c !important;
+    border: 1px solid rgba(255, 238, 200, 0.55);
+    box-shadow: 0 14px 30px -16px rgba(227, 176, 75, 0.7);
+}
+.nz-btn-ghost {
+    background: rgba(255, 255, 255, 0.04);
+    color: #d5e2ee !important;
+    border: 1px solid var(--nz-line-strong);
+}
+.nz-btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
+
+.nz-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(148, 178, 205, 0.12);
+}
+.nz-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(5, 16, 28, 0.5);
+    border: 1px solid var(--nz-line);
+    font-size: 11px;
+    color: #b7cadb;
+    white-space: nowrap;
+}
+.nz-chip b { color: #fff; font-weight: 700; }
+.nz-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--nz-teal);
+    box-shadow: 0 0 0 3px rgba(35, 181, 160, 0.16);
+    flex: none;
+}
+
+/* footer brand strip */
+.nz-footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 178, 205, 0.1);
+    font-size: 11.5px;
+    color: var(--nz-muted);
+    text-align: center;
+}
+.nz-footer-brand b { color: #d9e6f1; font-weight: 700; }
+.nz-footer-brand a {
+    color: var(--nz-gold) !important;
+    font-weight: 700;
+    text-decoration: none;
+}
+.nz-footer-brand a:hover { color: var(--nz-gold-soft) !important; }
+.nz-footer-brand .nz-flag {
+    display: inline-block;
+    width: 16px;
+    height: 11px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e2674b 50%, #f5f7fa 50%);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+/* scroll progress */
+.nz-progress {
+    position: fixed;
+    top: 66px;
+    left: 0;
+    height: 2px;
+    width: 0;
+    z-index: 55;
+    background: linear-gradient(90deg, var(--nz-gold), var(--nz-teal));
+    box-shadow: 0 0 12px rgba(227, 176, 75, 0.5);
+    transition: width 0.1s linear;
+    pointer-events: none;
+}
+
+/* ---------- 10. Mobile --------------------------------------------------- */
+nav[data-mobile-bottom-bar] {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    border: 1px solid var(--nz-line-strong) !important;
+    border-radius: 20px !important;
+    background: rgba(8, 23, 38, 0.92) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 50px -24px #000 !important;
+    padding-bottom: max(env(safe-area-inset-bottom), 8px) !important;
+}
+
+nav[data-mobile-bottom-bar] button span[class~="h-12"] {
+    background: linear-gradient(180deg, #f2c56d, #d9a038) !important;
+    color: #05101c !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 22px -10px rgba(227, 176, 75, 0.7) !important;
+    --tw-ring-color: rgba(8, 23, 38, 0.95) !important;
+}
+
+nav[data-mobile-bottom-bar] a[aria-current="page"],
+nav[data-mobile-bottom-bar] a.active { color: var(--nz-gold) !important; }
+
+@media (max-width: 1023px) {
+    div[class~="w-56.25"] {
+        inset-inline-start: 10px !important;
+        width: calc(100% - 20px) !important;
+        border-radius: 20px !important;
+    }
+    .nz-hero { padding: 20px 18px; }
+    .nz-hero h2 { font-size: 23px !important; }
+    div[class~="max-w-112.5"] { padding: 22px !important; border-radius: 20px !important; }
+    .nz-progress { top: 0; }
+}
+
+/* ---------- 11. Motion --------------------------------------------------- */
+.nz-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+.nz-reveal.nz-in {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+}
+
+@keyframes nz-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+.nz-hero { animation: nz-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+    .nz-reveal { opacity: 1; transform: none; }
+    .nz-progress { display: none; }
+}
+
+/* ---------- 12. Light mode ---------------------------------------------- */
+html:not(.dark) body {
+    background-image:
+        radial-gradient(1000px 600px at 10% -10%, rgba(35, 181, 160, 0.1), transparent 62%),
+        radial-gradient(900px 520px at 92% 0%, rgba(227, 176, 75, 0.14), transparent 60%),
+        linear-gradient(180deg, #fcf8ef 0%, #f6f0e2 100%) !important;
+    color: #10141a !important;
+}
+
+html:not(.dark) body::after { opacity: 0.05; mix-blend-mode: multiply; }
+
+html:not(.dark) [class~="rounded-ui"][class~="border"] {
+    background: #fffdf8 !important;
+    border-color: #e7ddc8 !important;
+    box-shadow: 0 24px 50px -34px rgba(60, 45, 20, 0.35);
+}
+
+html:not(.dark) div.fixed.h-16.w-full {
+    background: rgba(252, 248, 239, 0.86) !important;
+    border-bottom-color: #e7ddc8 !important;
+}
+
+html:not(.dark) div[class~="w-56.25"] {
+    background: linear-gradient(180deg, #fffdf8, #faf5e9) !important;
+    border-color: #e7ddc8 !important;
+}
+
+html:not(.dark) div[class~="w-56.25"] a { color: #3a4653 !important; }
+html:not(.dark) div[class~="w-56.25"] a:hover { background: rgba(20, 40, 60, 0.05) !important; color: #10141a !important; }
+
+html:not(.dark) div[class~="w-56.25"] a.active,
+html:not(.dark) div[class~="w-56.25"] a[aria-current="page"] {
+    background: linear-gradient(90deg, rgba(227, 176, 75, 0.22), rgba(227, 176, 75, 0.04)) !important;
+    color: #8a6110 !important;
+}
+
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+    background: #fff !important;
+    border-color: #ddd2bd !important;
+    color: #10141a !important;
+}
+
+html:not(.dark) div[class~="max-w-112.5"] {
+    background: linear-gradient(180deg, #fffdf8, #fbf6ea) !important;
+    border-color: #e7ddc8 !important;
+}
+
+html:not(.dark) .nz-hero {
+    background:
+        radial-gradient(800px 320px at 88% -40%, rgba(227, 176, 75, 0.3), transparent 62%),
+        radial-gradient(700px 300px at 0% 120%, rgba(35, 181, 160, 0.18), transparent 60%),
+        linear-gradient(135deg, #fff8e8, #fdf3e2 55%, #f8f1e4);
+    border-color: rgba(201, 143, 38, 0.3);
+}
+html:not(.dark) .nz-hero h2 { color: #16202b !important; }
+html:not(.dark) .nz-hero p { color: #4c5c6b !important; }
+html:not(.dark) .nz-chip { background: rgba(255, 255, 255, 0.7); border-color: #e3d8c4; color: #4c5c6b; }
+html:not(.dark) .nz-chip b { color: #16202b; }
+html:not(.dark) .nz-btn-ghost { background: rgba(20, 40, 60, 0.04); color: #2c3a47 !important; border-color: #ddd2bd; }
+html:not(.dark) .nz-footer-brand { border-top-color: #e7ddc8; color: #6b7a88; }
+html:not(.dark) .nz-footer-brand b { color: #2c3a47; }
+
+/* ---------- 13. Top bar details ----------------------------------------- */
+div.fixed.h-16.w-full img[alt="Avatar"] {
+    border: 1.5px solid rgba(227, 176, 75, 0.5);
+    box-shadow: 0 0 0 3px rgba(227, 176, 75, 0.12);
+    border-radius: 999px;
+}
+
+div.fixed.h-16.w-full button[aria-label="Search"] {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--nz-line) !important;
+    color: var(--nz-muted) !important;
+    border-radius: 999px !important;
+    font-size: 12.5px !important;
+    padding: 7px 14px !important;
+}
+div.fixed.h-16.w-full button[aria-label="Search"]:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(227, 176, 75, 0.4) !important;
+}
+div.fixed.h-16.w-full kbd {
+    background: rgba(227, 176, 75, 0.1) !important;
+    border-color: rgba(227, 176, 75, 0.3) !important;
+    color: var(--nz-gold-soft) !important;
+    border-radius: 5px !important;
+    font-size: 10px !important;
+}
+
+html:not(.dark) div.fixed.h-16.w-full button[aria-label="Search"] {
+    background: #fff !important;
+    border-color: #e7ddc8 !important;
+    color: #4c5c6b !important;
+}
+html:not(.dark) div.fixed.h-16.w-full kbd {
+    background: #f7f1e2 !important;
+    border-color: #e3d8c4 !important;
+    color: #8a6110 !important;
+}
+
+/* ---------- 14. Login composition --------------------------------------- */
+div[class~="max-w-112.5"] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 18px !important;
+}
+
+div[class~="max-w-112.5"]::before { display: none !important; }
+
+div[class~="max-w-112.5"] > div[class~="rounded-ui"][class~="p-5"] {
+    border-radius: 22px !important;
+    border: 1px solid var(--nz-line-strong) !important;
+    background: linear-gradient(180deg, rgba(12, 31, 50, 0.95), rgba(6, 19, 32, 0.97)) !important;
+    padding: 26px !important;
+    box-shadow: 0 40px 90px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html:not(.dark) div[class~="max-w-112.5"] > div[class~="rounded-ui"][class~="p-5"] {
+    background: linear-gradient(180deg, #fffdf8, #fbf6ea) !important;
+    border-color: #e7ddc8 !important;
+    box-shadow: 0 30px 70px -45px rgba(60, 45, 20, 0.4);
+}
+
+/* the panel's gradient headline loses contrast — make it solid */
+div[class~="max-w-112.5"] [class*="bg-clip-text"] {
+    background-image: none !important;
+    background-clip: border-box !important;
+    -webkit-background-clip: border-box !important;
+    color: rgb(var(--color-50)) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+div[class~="max-w-112.5"] img[class~="h-12"] {
+    height: 42px !important;
+    width: auto !important;
+    max-width: none !important;
+}
+
+.nz-login-line {
+    margin: 0 0 16px !important;
+    font-size: 12.5px !important;
+    line-height: 1.55;
+    color: var(--nz-muted) !important;
+}
+
+div[class~="max-w-112.5"] [class*="bg-clip-text"] {
+    font-size: 27px !important;
+    line-height: 1.22 !important;
+    text-align: center;
+}
+
+/* ---------- console: chevron jangan menimpa teks perintah ---------- */
+input.peer[class*="_command_input_"] { padding-left: 2.6rem !important; }
+div[class*="_command_icon_"] { pointer-events: none; }
+
+/* ---------- tombol kembali (pengganti breadcrumb "Dasbor/Akun") ---------- */
+.nz-back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 6px 0 12px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(227, 176, 75, 0.35);
+    background: rgba(227, 176, 75, 0.1);
+    color: var(--nz-gold-soft, #f0c164) !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    width: fit-content;
+}
+.nz-back-pill:hover { background: rgba(227, 176, 75, 0.18); }
+html:not(.dark) .nz-back-pill { color: #94661a !important; background: #fff7e6; border-color: #e3d8c4; }

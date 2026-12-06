@@ -6,10 +6,10 @@ $values = [
     'settings::app:logo' => '/themes/nusantara/logo.svg',
     'settings::app:icon' => '/themes/nusantara/icon.svg',
     'settings::designify:site_title' => 'RafzHost Nusantara',
-    'settings::designify:site_description' => 'Panel Nusantara — buat di Indonesia, oleh RafzHost.',
+    'settings::designify:site_description' => 'Panel Nusantara — dibuat di Indonesia oleh RafzHost.',
     'settings::designify:site_color' => '#E3B04B',
     'settings::designify:customCopyright' => '1',
-    'settings::designify:copyright' => 'Tema Nusantara · Buat di Indonesia, oleh [RafzHost](https://t.me/rafzbotz)',
+    'settings::designify:copyright' => 'Tema Nusantara · Dibuat di Indonesia oleh [RafzHost](https://t.me/rafzbotz)',
 
     // Layout & type
     'settings::designify:layoutType' => 'accent',

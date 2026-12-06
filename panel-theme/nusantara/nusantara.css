@@ -1,6 +1,6 @@
 /* ==========================================================================
    NUSANTARA · Theme for RafzHost
-   Buat di Indonesia, oleh RafzHost — t.me/rafzbotz
+   Dibuat di Indonesia oleh RafzHost — t.me/rafzbotz
    Palet: Laut Nusantara (navy), Emas Sriwijaya (gold), Toska (teal)
    ========================================================================== */
 
@@ -847,3 +847,26 @@ div[class~="max-w-112.5"] [class*="bg-clip-text"] {
     line-height: 1.22 !important;
     text-align: center;
 }
+
+/* ---------- console: chevron jangan menimpa teks perintah ---------- */
+input.peer[class*="_command_input_"] { padding-left: 2.6rem !important; }
+div[class*="_command_icon_"] { pointer-events: none; }
+
+/* ---------- tombol kembali (pengganti breadcrumb "Dasbor/Akun") ---------- */
+.nz-back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 6px 0 12px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(227, 176, 75, 0.35);
+    background: rgba(227, 176, 75, 0.1);
+    color: var(--nz-gold-soft, #f0c164) !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    width: fit-content;
+}
+.nz-back-pill:hover { background: rgba(227, 176, 75, 0.18); }
+html:not(.dark) .nz-back-pill { color: #94661a !important; background: #fff7e6; border-color: #e3d8c4; }

@@ -885,3 +885,32 @@ bash <(curl -s https://raw.githubusercontent.com/Rafflie-CH/vps-tunelling/main/b
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&color=A855F7&height=100&section=footer&text=Panel-Healer&fontSize=28&fontColor=fff&animation=fadeIn" alt="footer" />
 </p>
+
+---
+
+## Tema Nusantara (v12)
+
+Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bahasa santai, Dev Studio, dan preferensi tampilan per akun.
+
+**Pasang sekali jalan:**
+
+```bash
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
+```
+
+Panel di lokasi lain / lepas tema:
+
+```bash
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh) /path/panel
+sudo bash install.sh --uninstall
+```
+
+Installer akan:
+
+- memasang baseline `aurora.css` kalau panel belum punya tema (biar tema tetap jalan),
+- menyalin tema ke `public/themes/nusantara/`,
+- memasang Dev Studio (`/dev-studio`) + controller preferensi tema,
+- menyisipkan aset ke `wrapper.blade.php` dan me-require `routes/nusantara.php` (dengan backup `.bak-nusantara`),
+- membersihkan cache view/route.
+
+Fitur tema: avatar dropdown, quick-nav dengan status aktif, tombol "Kembali ke Dasbor", color picker (palet + slider hue + hex) tersimpan per akun, admin bisa menerapkan tampilan global, konsol tanpa teks tertimpa, dan Dev Studio dengan highlight tombol yang benar.
