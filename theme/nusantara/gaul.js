@@ -160,6 +160,10 @@
         'documentation': 'dokumentasi',
         'channel': 'channel',
         'release channel': 'channel rilis',
+        'review the installed versions of the panel and every agent node.': 'cek versi panel sama node agent di sini.',
+        'beta includes beta and release candidate previews, as well as stable releases. changing channels never downgrades installed software.': 'beta isinya versi beta sama kandidat rilis. ganti channel ga bakal nurunin versi panel.',
+        'beta includes beta and release candidate previews, as well as stable releases.': 'beta isinya versi beta sama kandidat rilis.',
+        'changing channels never downgrades installed software.': 'ganti channel ga bakal nurunin versi panel.',
         'agent nodes': 'node agent',
         'agent node': 'node agent',
         'stable': 'stabil',
@@ -352,6 +356,8 @@
         }).observe(document.body, { childList: true, subtree: true });
         setTimeout(function () { schedule(document.body); }, 900);
         setTimeout(function () { schedule(document.body); }, 2400);
+        setTimeout(function () { schedule(document.body); }, 5000);
+        setTimeout(function () { schedule(document.body); }, 9000);
         document.addEventListener('livewire:navigated', function () { schedule(document.body); });
     }
 

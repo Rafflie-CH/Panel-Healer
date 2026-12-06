@@ -97,6 +97,9 @@
         sections[sections.length - 1].insertAdjacentElement('afterend', box);
         mounted = true;
         load(box);
+        setTimeout(function () {
+            if (box.querySelector('[data-role="current"]').textContent === '—') load(box);
+        }, 4000);
 
         box.querySelector('[data-role="check"]').addEventListener('click', function () {
             setText(box, 'msg', 'Lagi ngecek...');
