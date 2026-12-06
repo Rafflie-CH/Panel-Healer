@@ -37,7 +37,7 @@
             '<div class="nz-update-head">' +
             '  <div>' +
             '    <h3>Tema Nusantara</h3>' +
-            '    <p class="nz-update-sub">Tema ini nempel di atas Reviactyl, jadi update Reviactyl ga bakal nimpa tampilan.</p>' +
+            '    <p class="nz-update-sub">Tema ini nempel sebagai addon, jadi update panel ga bakal nimpa tampilan.</p>' +
             '  </div>' +
             '  <span class="nz-update-badge" data-role="badge">ngecek...</span>' +
             '</div>' +
