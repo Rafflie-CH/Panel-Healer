@@ -5,7 +5,7 @@ s = io.open(p, encoding="utf-8").read()
 
 hook = (
     "            ->renderHook(\n"
-    "                \\Filament\\View\\Components\\PanelsRenderHook::HEAD_END,\n"
+    "                \\Filament\\View\\PanelsRenderHook::HEAD_END,\n"
     "                fn () => \\Illuminate\\Support\\Facades\\Blade::render(\n"
     "                    '<link rel=\"stylesheet\" href=\"/themes/nusantara/admin.css?v=%s\">'\n"
     "                    .'<link rel=\"stylesheet\" href=\"/themes/nusantara/toolkit.css?v=%s\">'\n"

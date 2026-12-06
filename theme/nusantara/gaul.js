@@ -15,6 +15,7 @@
         'overview': 'ringkasan',
         'software update': 'update panel',
         'tentukan': 'designify',
+        'pelayan': 'server',
         'software updates': 'update panel',
         'updates': 'update',
         'settings': 'setelan',
@@ -320,6 +321,7 @@
 
     function fixTitles() {
         if (document.title.indexOf('Tentukan') === 0) document.title = document.title.replace(/^Tentukan/, 'Designify');
+        if (document.title.indexOf('Pelayan') === 0) document.title = document.title.replace(/^Pelayan/, 'Server');
         document.querySelectorAll('.designify-editor__brand-title, .designify-editor h1, h1').forEach(function (h) {
             if (h.textContent.trim() === 'Tentukan') h.textContent = 'Designify';
         });
