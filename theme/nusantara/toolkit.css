@@ -511,3 +511,227 @@ textarea:focus-visible {
     outline: 2px solid rgba(240, 193, 100, 0.95);
     outline-offset: 2px;
 }
+
+/* ==========================================================================
+   WORKSPACE — dock, tab, status bar (rasa VSCode)
+   ========================================================================== */
+html.nz-has-dock body { padding-left: 58px; }
+html.nz-has-dock.nz-dock-collapsed body { padding-left: 10px; }
+
+.nz-dock {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 58px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 0;
+    background: linear-gradient(180deg, rgba(10, 26, 42, 0.96), rgba(5, 15, 26, 0.98));
+    border-right: 1px solid rgba(148, 178, 205, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.nz-dock-collapsed .nz-dock { transform: translateX(-64px); }
+html:not(.dark) .nz-dock { background: linear-gradient(180deg, #fffdf8, #f7f1e4); border-right-color: rgba(180, 140, 60, 0.2); }
+
+.nz-dock-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: #a9c0d4;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.nz-dock-btn:hover { background: rgba(227, 176, 75, 0.14); color: #f3d799; transform: translateY(-1px); }
+.nz-dock-btn.nz-dock-active { background: linear-gradient(160deg, rgba(227, 176, 75, 0.28), rgba(227, 176, 75, 0.1)); color: #ffe6a8; box-shadow: inset 0 0 0 1px rgba(227, 176, 75, 0.4); }
+.nz-dock-btn.nz-dock-active::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: #e3b04b; }
+.nz-dock-last { margin-top: auto; }
+.nz-dock-tip {
+    position: absolute;
+    left: 52px;
+    white-space: nowrap;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(6, 18, 30, 0.96);
+    border: 1px solid rgba(148, 178, 205, 0.2);
+    color: #e8f1f9;
+    font-size: 11.5px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-4px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.nz-dock-btn:hover .nz-dock-tip, .nz-dock-btn:focus-visible .nz-dock-tip { opacity: 1; transform: none; }
+
+.nz-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 6px 12px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.nz-tabs::-webkit-scrollbar { display: none; }
+.nz-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 9px 9px 0 0;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    color: #9fb6c9;
+    font-size: 12px;
+    text-decoration: none;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+.nz-tab:hover { background: rgba(148, 178, 205, 0.09); color: #e6eff7; }
+.nz-tab-active { background: rgba(227, 176, 75, 0.12); border-color: rgba(227, 176, 75, 0.3); color: #ffe3a3; }
+.nz-tab-x { border: 0; background: transparent; color: inherit; opacity: 0.6; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.nz-tab-x:hover { opacity: 1; color: #ff9a85; }
+
+.nz-statusbar {
+    position: fixed;
+    left: 58px;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #9db4c8;
+    background: rgba(5, 16, 27, 0.95);
+    border-top: 1px solid rgba(148, 178, 205, 0.14);
+    backdrop-filter: blur(12px);
+}
+html.nz-dock-collapsed .nz-statusbar { left: 0; }
+html.nz-has-status body { padding-bottom: 30px; }
+html:not(.dark) .nz-statusbar { background: #fbf6ea; color: #7a6a4d; border-top-color: rgba(180, 140, 60, 0.22); }
+.nz-status-left, .nz-status-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nz-status-item { white-space: nowrap; }
+.nz-status-path { opacity: 0.65; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; }
+.nz-status-dot i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3fca8a; margin-right: 5px; box-shadow: 0 0 8px #3fca8a; animation: nz-pulse 2.4s ease-in-out infinite; }
+.nz-status-btn { border: 0; background: rgba(148, 178, 205, 0.1); color: inherit; font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+.nz-status-btn:hover { background: rgba(227, 176, 75, 0.22); color: #ffe3a3; }
+.nz-status-btn kbd { font-size: 9.5px; opacity: 0.65; }
+@keyframes nz-pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.35 } }
+
+/* animasi masuk konten */
+.nz-enter { animation: nz-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes nz-enter { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+body.nz-page-ready .rounded-ui, body.nz-page-ready .fi-section { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+body.nz-page-ready .rounded-ui:hover, body.nz-page-ready .fi-section:hover { transform: translateY(-1px); }
+
+/* tombol lebih kelihatan */
+.nz-qn, .nz-dock-btn, .nz-status-btn, .fi-btn { -webkit-tap-highlight-color: transparent; }
+.nz-qn:focus-visible, .nz-dock-btn:focus-visible, .nz-status-btn:focus-visible, a:focus-visible, button:focus-visible {
+    outline: 2px solid #e3b04b;
+    outline-offset: 2px;
+}
+
+/* responsif */
+@media (max-width: 1023px) {
+    html.nz-has-dock body, html.nz-has-dock.nz-dock-collapsed body { padding-left: 0; }
+    .nz-dock { display: none; }
+    .nz-statusbar { left: 0; height: 26px; padding: 0 8px; font-size: 10px; }
+    .nz-status-path, .nz-status-clock { display: none; }
+    .nz-tabs { padding: 4px 8px 0; }
+    .nz-tab { font-size: 11px; padding: 6px 8px; }
+}
+@media (max-width: 640px) {
+    .nz-status-left .nz-status-item:first-child { display: none; }
+    .nz-statusbar { justify-content: flex-end; }
+}
+
+/* ==========================================================================
+   DESIGNIFY — editor full layar, topbar/admin ga boleh nutupin
+   ========================================================================== */
+body:has(.designify-editor) .fi-topbar,
+body:has(.designify-editor) .fi-sidebar,
+body:has(.designify-editor) .fi-sidebar-close-overlay { display: none !important; }
+body:has(.designify-editor) .fi-layout,
+body:has(.designify-editor) .fi-main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+body:has(.designify-editor) .designify-editor { z-index: 500 !important; }
+body:has(.designify-editor) .nz-quicknav { display: none !important; }
+.designify-editor__header { padding-left: max(10px, env(safe-area-inset-left)); }
+
+/* ==========================================================================
+   KARTU UPDATE TEMA (Software Update)
+   ========================================================================== */
+.nz-update-card { padding: 18px 20px; border-radius: 16px; }
+.nz-update-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nz-update-head h3 { font-size: 15px; font-weight: 700; margin: 0 0 3px; }
+.nz-update-sub { margin: 0; font-size: 12px; opacity: 0.7; max-width: 560px; }
+.nz-update-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(148, 178, 205, 0.16); }
+.nz-update-badge[data-state="ok"] { background: rgba(63, 202, 138, 0.18); color: #7ef0b5; }
+.nz-update-badge[data-state="warn"] { background: rgba(227, 176, 75, 0.2); color: #ffd98a; }
+.nz-update-badge[data-state="err"] { background: rgba(226, 103, 75, 0.2); color: #ffb2a0; }
+.nz-update-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+.nz-update-grid small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.55; }
+.nz-update-grid b { font-size: 13px; }
+.nz-update-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nz-up-btn { border: 1px solid rgba(148, 178, 205, 0.24); background: rgba(148, 178, 205, 0.08); color: inherit; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 10px; cursor: pointer; transition: transform 0.16s ease, background 0.16s ease; }
+.nz-up-btn:hover { transform: translateY(-1px); }
+.nz-up-btn.gold { background: linear-gradient(160deg, #f0c66a, #d9a13a); border-color: transparent; color: #22180a; }
+.nz-up-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.nz-up-auto { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
+.nz-up-auto em { font-style: normal; font-size: 10.5px; opacity: 0.55; }
+.nz-update-msg { margin: 10px 0 0; font-size: 11.5px; opacity: 0.75; min-height: 1em; }
+
+/* ---------- quicknav mobile: jadi bottom bar, ga numpuk konten ---------- */
+@media (max-width: 1023px) {
+    .nz-quicknav {
+        left: 0;
+        right: 0;
+        bottom: 26px;
+        top: auto;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 0;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(6, 18, 30, 0.94);
+        border-top: 1px solid rgba(148, 178, 205, 0.16);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+    html:not(.dark) .nz-quicknav { background: rgba(255, 253, 248, 0.96); }
+    .nz-qn {
+        flex: 1;
+        flex-direction: column;
+        gap: 3px;
+        padding: 7px 4px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        box-shadow: none;
+        font-size: 10px;
+        justify-content: center;
+    }
+    .nz-qn span { display: inline !important; }
+    .nz-qn:hover { transform: none; }
+    .nz-qn-active { background: linear-gradient(180deg, rgba(240, 193, 100, 0.28), rgba(217, 160, 56, 0.12)); color: #ffe6a8; box-shadow: inset 0 0 0 1px rgba(227, 176, 75, 0.45); }
+    .nz-fab { display: none !important; }
+    .nz-top { bottom: 96px; }
+    body { padding-bottom: 76px; }
+    html.nz-has-status body { padding-bottom: 92px; }
+}
+
+/* desktop: dock udah cukup, quicknav ngambang & fab disembunyiin biar ga dobel */
+@media (min-width: 1024px) {
+    .nz-quicknav { display: none !important; }
+    .nz-fab { display: none !important; }
+}

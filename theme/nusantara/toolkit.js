@@ -643,6 +643,13 @@
         requestAnimationFrame(function () { queued = false; apply(); });
     }
 
+    window.NZ = {
+        palette: openPalette,
+        appearance: openAppearance,
+        shortcuts: openShortcuts,
+        toast: toast
+    };
+
     function boot() {
         applyPrefs();
         loadGlobalFromServer();

@@ -888,9 +888,9 @@ bash <(curl -s https://raw.githubusercontent.com/Rafflie-CH/vps-tunelling/main/b
 
 ---
 
-## Tema Nusantara (v12)
+## Tema Nusantara (v13)
 
-Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bahasa santai, Dev Studio, dan preferensi tampilan per akun.
+Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bahasa Indonesia santai, dock ala VSCode, Dev Studio, dan update tema dari dalam panel.
 
 **Pasang sekali jalan:**
 
@@ -898,19 +898,36 @@ Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bah
 sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
 ```
 
+Kalau panelnya masih Pterodactyl biasa (belum Reviactyl), installer nawarin pasang base Reviactyl dulu. Mau langsung tanpa nanya:
+
+```bash
+sudo bash install.sh /var/www/pterodactyl --with-reviactyl
+```
+
 Panel di lokasi lain / lepas tema:
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh) /path/panel
+sudo bash install.sh /path/panel
 sudo bash install.sh --uninstall
 ```
 
 Installer akan:
 
-- memasang baseline `aurora.css` kalau panel belum punya tema (biar tema tetap jalan),
+- ngecek base Reviactyl; kalau belum ada, pasang dari rilis resmi (dengan backup `.env` + `public/themes`),
+- menyiapkan `aurora.css` kalau belum ada,
 - menyalin tema ke `public/themes/nusantara/`,
-- memasang Dev Studio (`/dev-studio`) + controller preferensi tema,
-- menyisipkan aset ke `wrapper.blade.php` dan me-require `routes/nusantara.php` (dengan backup `.bak-nusantara`),
-- membersihkan cache view/route.
+- memasang Dev Studio (`/dev-studio`), preferensi tema, dan endpoint update tema,
+- menyisipkan aset ke `wrapper.blade.php` + hook admin Filament (dengan backup `.bak-nusantara`),
+- memasang cron `/etc/cron.d/nusantara-theme` buat auto update tiap 30 menit,
+- membersihkan cache view/route/config.
 
-Fitur tema: avatar dropdown, quick-nav dengan status aktif, tombol "Kembali ke Dasbor", color picker (palet + slider hue + hex) tersimpan per akun, admin bisa menerapkan tampilan global, konsol tanpa teks tertimpa, dan Dev Studio dengan highlight tombol yang benar.
+Fitur v13:
+
+- **Update tema dari panel**: di Admin > Software Update ada kartu ketiga "Tema Nusantara" (di samping update Reviactyl dan Node Agent) dengan tombol cek + update, plus saklar **auto update** khusus admin.
+- **Bahasa Indonesia gaul** di seluruh panel (client + admin), tanpa emoji.
+- **Dock kiri + tab halaman + status bar** ala VSCode, pintasan `Alt+1..6`, `Ctrl+B`, `g+?`.
+- **Mobile**: quick-nav jadi bottom bar, ga numpuk konten.
+- **Designify** dibenerin: topbar Filament ga lagi nutupin toolbar editor.
+- Animasi masuk konten, hover halus, focus ring jelas.
+
+Tema aman dari update Reviactyl karena semuanya nempel sebagai aset (`public/themes/nusantara`) + hook. Kalau update Reviactyl nimpa wrapper/provider, tinggal jalanin installer lagi (idempoten) atau pakai tombol update tema.
