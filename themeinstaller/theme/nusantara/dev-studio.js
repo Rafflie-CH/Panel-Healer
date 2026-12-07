@@ -16,8 +16,17 @@
         active: null,
         expanded: {},
         cache: {},
-        busy: false
+        busy: false,
+        view: 'edit'
     };
+
+    var hooks = {};
+    function on(ev, fn) { (hooks[ev] || (hooks[ev] = [])).push(fn); }
+    function emit(ev, arg) {
+        (hooks[ev] || []).forEach(function (fn) {
+            try { fn(arg); } catch (e) { if (window.console) console.error('[nz]', e); }
+        });
+    }
 
     var ai = loadAI();
     var cm = null;
@@ -71,7 +80,11 @@
             name: a.name,
             type: a.is_file === false || a.type === 'directory' ? 'directory' : 'file',
             size: a.size,
-            mimetype: a.mimetype
+            mimetype: a.mimetype,
+            mode: a.mode,
+            mode_bits: a.mode_bits,
+            modified_at: a.modified_at,
+            is_symlink: a.is_symlink
         };
     }
 
@@ -177,20 +190,21 @@
             styleActiveLine: true,
             indentUnit: 4,
             tabSize: 4,
-            lineWrapping: false
+            lineWrapping: false,
+            foldGutter: !!(CodeMirror.foldGutter),
+            gutters: CodeMirror.foldGutter ? ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'] : ['CodeMirror-linenumbers']
         });
         cm.setSize('100%', '100%');
-        cm.on('change', function () {
+        cm.on('change', function (_, change) {
+            if (change && change.origin === 'swapDoc') return;
             var tab = activeTab();
             if (!tab) return;
-            tab.content = cm.getValue();
             if (!tab.dirty) { tab.dirty = true; renderTabs(); }
-            $('ds-status-size').textContent = bytes(tab.content.length);
+            updateStatus();
+            emit('change', tab);
         });
-        cm.on('cursorActivity', function () {
-            var pos = cm.getCursor();
-            $('ds-status-pos').textContent = 'Ln ' + (pos.line + 1) + ', Col ' + (pos.ch + 1);
-        });
+        cm.on('cursorActivity', updateStatus);
+        cm.on('changes', updateStatus);
     }
 
     function activeTab() {
@@ -201,32 +215,69 @@
     function openFile(path) {
         var existing = null;
         state.tabs.forEach(function (t) { if (t.path === path) existing = t; });
-        if (existing) { state.active = path; syncEditor(); renderTabs(); return; }
-        notice('Membuka ' + path + '…');
-        readFile(path).then(function (text) {
-            state.tabs.push({ path: path, content: text, dirty: false, isNew: false });
+        if (existing) {
             state.active = path;
             syncEditor();
             renderTabs();
-            $('ds-empty').style.display = 'none';
-            cm.refresh();
+            setView('edit');
+            return Promise.resolve(existing);
+        }
+        notice('Membuka ' + path + '…');
+        return readFile(path).then(function (text) {
+            var doc = CodeMirror.Doc(text, modeFor(path) || 'javascript');
+            var tab = { path: path, doc: doc, dirty: false, isNew: false, openedAt: Date.now() };
+            state.tabs.push(tab);
+            state.active = path;
+            syncEditor();
+            renderTabs();
+            setView('edit');
+            emit('open', tab);
             notice('Terbuka: ' + path);
-        }).catch(function (e) { notice('Gagal membuka: ' + e.message, true); });
+            return tab;
+        }).catch(function (e) {
+            notice('Gagal membuka: ' + e.message, true);
+            throw e;
+        });
     }
 
     function syncEditor() {
         var tab = activeTab();
         if (!tab) return;
-        var mode = modeFor(tab.path);
-        cm.setOption('mode', mode || 'javascript');
-        cm.setValue(tab.content);
-        cm.clearHistory();
-        tab.dirty = false;
+        if (tab.doc && cm.getDoc() !== tab.doc) cm.swapDoc(tab.doc);
         $('ds-empty').style.display = 'none';
         $('ds-status-path').textContent = tab.path;
         $('ds-status-mode').textContent = langLabel(tab.path);
-        $('ds-status-size').textContent = bytes(tab.content.length);
-        setTimeout(function () { cm.refresh(); cm.focus(); }, 20);
+        updateStatus();
+        setTimeout(function () { cm.refresh(); }, 20);
+    }
+
+    function updateStatus() {
+        var tab = activeTab();
+        if (!tab) return;
+        var pos = cm.getCursor();
+        var sel = cm.getSelection();
+        $('ds-status-pos').textContent = 'Ln ' + (pos.line + 1) + ', Col ' + (pos.ch + 1);
+        var selEl = $('ds-status-sel');
+        if (selEl) selEl.textContent = sel ? sel.length + ' karakter dipilih' : cm.lineCount() + ' baris';
+        var eolEl = $('ds-status-eol');
+        if (eolEl) eolEl.textContent = (tab.doc.lineSeparator && tab.doc.lineSeparator() === '\r\n') ? 'CRLF' : 'LF';
+        var indEl = $('ds-status-indent');
+        if (indEl) indEl.textContent = 'spasi ' + cm.getOption('indentUnit');
+        $('ds-status-size').textContent = bytes(tab.doc.getValue().length);
+    }
+
+    function setView(view) {
+        state.view = view === 'files' ? 'files' : 'edit';
+        var root = document.querySelector('.ds-editor');
+        if (root) root.setAttribute('data-view', state.view);
+        var mgr = $('ds-manager');
+        if (mgr) mgr.hidden = state.view !== 'files';
+        var vf = $('ds-view-files'), ve = $('ds-view-edit');
+        if (vf) { vf.classList.toggle('ds-btn-active', state.view === 'files'); vf.setAttribute('aria-pressed', String(state.view === 'files')); }
+        if (ve) { ve.classList.toggle('ds-btn-active', state.view === 'edit'); ve.setAttribute('aria-pressed', String(state.view === 'edit')); }
+        emit('view', state.view);
+        if (state.view === 'edit') setTimeout(function () { cm.refresh(); }, 30);
+        if (state.view === 'files' && window.NZFiles) window.NZFiles.reload();
     }
 
     function renderTabs() {
@@ -250,10 +301,17 @@
         });
     }
 
-    function closeTab(path) {
+    function closeTab(path, force) {
         var idx = -1;
         state.tabs.forEach(function (t, i) { if (t.path === path) idx = i; });
         if (idx < 0) return;
+        var target = state.tabs[idx];
+        if (target && target.dirty && !force && window.NZUI) {
+            window.NZUI.confirm('Tutup tab?', 'Perubahan pada ' + path + ' belum disimpan.', function () {
+                closeTab(path, true);
+            }, { danger: true, okText: 'Tutup' });
+            return;
+        }
         state.tabs.splice(idx, 1);
         if (state.active === path) {
             state.active = state.tabs.length ? state.tabs[Math.max(0, idx - 1)].path : null;
@@ -270,14 +328,15 @@
 
     function saveActive() {
         var tab = activeTab();
-        if (!tab) return;
+        if (!tab) { notice('Buka berkas dulu sebelum menyimpan', true); return; }
         notice('Menyimpan ' + tab.path + '…');
-        writeFile(tab.path, cm.getValue(), tab.isNew).then(function () {
+        writeFile(tab.path, tab.doc.getValue(), tab.isNew).then(function () {
             tab.isNew = false;
             tab.dirty = false;
-            tab.content = cm.getValue();
+            if (tab.doc.markClean) tab.doc.markClean();
             renderTabs();
             notice('Tersimpan: ' + tab.path);
+            emit('save', tab);
             refreshDir(dirName(tab.path));
         }).catch(function (e) { notice('Gagal menyimpan: ' + e.message, true); });
     }
@@ -377,6 +436,7 @@
     }
 
     function openNodeMenu(x, y, dir, f, path) {
+        if (window.NZFiles && window.NZFiles.openAt) { window.NZFiles.openAt(dir, f.name, x, y); return; }
         closeNodeMenu();
         var m = document.createElement('div');
         m.className = 'ds-menu';
@@ -498,7 +558,7 @@
             'Jawab ringkas dalam Bahasa Indonesia, pakai blok kode untuk setiap kode. ' +
             'Jangan mengarang API yang tidak ada. Jika ada risiko keamanan, sebutkan.';
         if (fileTab) {
-            base += '\n\nBerkas aktif: ' + fileTab.path + '\n```\n' + fileTab.content.slice(0, 14000) + '\n```';
+            base += '\n\nBerkas aktif: ' + fileTab.path + '\n```\n' + fileTab.doc.getValue().slice(0, 14000) + '\n```';
         }
         return base;
     }
@@ -663,8 +723,15 @@
             renderTabs();
             $('ds-empty').style.display = 'flex';
             renderTree();
+            if (window.NZFiles) window.NZFiles.reload();
         });
-        $('ds-connect').addEventListener('click', function () { state.cache = {}; renderTree(); });
+        $('ds-connect').addEventListener('click', function () { state.cache = {}; renderTree(); if (window.NZFiles) window.NZFiles.reload(); });
+        var vf = $('ds-view-files');
+        if (vf) vf.addEventListener('click', function () { setView('files'); this.blur(); });
+        var ve = $('ds-view-edit');
+        if (ve) ve.addEventListener('click', function () { setView('edit'); this.blur(); });
+        var mp = $('ds-mgr-palette');
+        if (mp) mp.addEventListener('click', function () { if (window.NZTools) window.NZTools.palette('commands'); });
         document.addEventListener('click', closeNodeMenu);
         $('ds-cmd-send').addEventListener('click', sendCommand);
         $('ds-cmd').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendCommand(); });
@@ -759,8 +826,40 @@
             panel.style.display = 'none';
         }
         renderTree();
-        pushMessage('assistant', 'Halo! Aku **Rafz AI**. Buka berkas di kiri, lalu minta aku menjelaskan, memperbaiki, atau menulis kode. Atur provider lewat tombol **Provider AI**.');
+        setView('edit');
+        pushMessage('assistant', 'Halo! Aku **Rafz AI**. Buka berkas di kiri, atau pakai mode **Berkas** untuk kelola berkas (multi-pilih, arsip, unggah, properti). Tekan **F1** untuk daftar pintasan.');
+        document.dispatchEvent(new CustomEvent('nz:studio-ready'));
     }
+
+    window.NZStudio = {
+        CFG: CFG,
+        state: state,
+        cm: function () { return cm; },
+        api: api,
+        listDir: listDir,
+        readFile: readFile,
+        writeFile: writeFile,
+        deleteEntry: deleteEntry,
+        createFolder: createFolder,
+        renameEntry: renameEntry,
+        openFile: openFile,
+        closeTab: closeTab,
+        saveActive: saveActive,
+        activeTab: activeTab,
+        setView: setView,
+        renderTabs: renderTabs,
+        refreshDir: refreshDir,
+        renderTree: renderTree,
+        updateStatus: updateStatus,
+        notice: notice,
+        bytes: bytes,
+        baseName: baseName,
+        dirName: dirName,
+        modeFor: modeFor,
+        esc: esc,
+        on: on,
+        emit: emit
+    };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

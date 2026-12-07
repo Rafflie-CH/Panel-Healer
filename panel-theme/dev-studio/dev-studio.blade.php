@@ -11,7 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.css">
-    <link rel="stylesheet" href="/themes/nusantara/dev-studio.css?v=12">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/fold/foldgutter.css">
+    <link rel="stylesheet" href="/themes/nusantara/dev-studio.css?v=14.6">
 </head>
 <body>
 <div class="ds-shell">
@@ -49,19 +50,122 @@
             </div>
         </aside>
 
-        <section class="ds-editor">
+        <section class="ds-editor" data-view="edit">
+            <div class="ds-editor-head">
+                <div class="ds-seg" role="group" aria-label="Mode editor">
+                    <button id="ds-view-edit" class="ds-seg-btn ds-btn-active" aria-pressed="true" title="Mode kode">Kode</button>
+                    <button id="ds-view-files" class="ds-seg-btn" aria-pressed="false" title="Manajer berkas">Berkas</button>
+                </div>
+                <div id="ds-etools" class="ds-etools" role="toolbar" aria-label="Alat editor">
+                    <button type="button" data-act="save" title="Simpan (Ctrl+S)">Simpan</button>
+                    <span class="ds-tool-sep"></span>
+                    <button type="button" data-act="undo" title="Urungkan (Ctrl+Z)">↶</button>
+                    <button type="button" data-act="redo" title="Ulangi (Ctrl+Shift+Z)">↷</button>
+                    <span class="ds-tool-sep"></span>
+                    <button type="button" data-act="find" title="Cari (Ctrl+F)">Cari</button>
+                    <button type="button" data-act="replace" title="Cari &amp; ganti (Ctrl+H)">Ganti</button>
+                    <button type="button" data-act="goto" title="Lompat baris (Ctrl+G)">Baris</button>
+                    <button type="button" data-act="grep" title="Cari di semua berkas (Ctrl+Shift+F)">Cari file</button>
+                    <span class="ds-tool-sep"></span>
+                    <button type="button" data-act="palette" title="Palet perintah (Ctrl+Shift+P)">Perintah</button>
+                    <button type="button" data-act="quickopen" title="Buka berkas cepat (Ctrl+P)">Buka cepat</button>
+                    <button type="button" data-act="outline" title="Daftar simbol">Outline</button>
+                    <span class="ds-tool-sep"></span>
+                    <button type="button" data-act="comment" title="Komentar (Ctrl+/)">Komentar</button>
+                    <button type="button" data-act="duplicate" title="Duplikat baris (Ctrl+D)">Duplikat</button>
+                    <button type="button" data-act="moveup" title="Pindah baris naik (Alt+↑)">↑</button>
+                    <button type="button" data-act="movedown" title="Pindah baris turun (Alt+↓)">↓</button>
+                    <button type="button" data-act="format" title="Rapikan indentasi">Rapikan</button>
+                    <button type="button" data-act="wrap" title="Bungkus baris">Bungkus</button>
+                    <button type="button" data-act="fold" title="Lipat semua blok">Lipat</button>
+                    <span class="ds-tool-sep"></span>
+                    <button type="button" data-act="diff" title="Bandingkan dengan berkas lain">Banding</button>
+                    <button type="button" data-act="hex" title="Hex viewer">Hex</button>
+                    <button type="button" data-act="shortcuts" title="Pintasan (F1)">F1</button>
+                </div>
+            </div>
+
             <div id="ds-tabs" class="ds-tabs"></div>
+
+            <div id="ds-findbar" class="ds-findbar" hidden data-replace="false">
+                <input id="ds-find-q" type="text" placeholder="Cari…" autocomplete="off" aria-label="Kata kunci pencarian">
+                <input id="ds-find-r" type="text" placeholder="Ganti dengan…" autocomplete="off" aria-label="Teks pengganti">
+                <button type="button" data-find="prev" title="Sebelumnya (Shift+Enter)">↑</button>
+                <button type="button" data-find="next" title="Berikutnya (Enter)">↓</button>
+                <button type="button" data-find="replace" title="Ganti satu">Ganti</button>
+                <button type="button" data-find="replaceAll" title="Ganti semua">Ganti semua</button>
+                <label class="ds-opt"><input type="checkbox" id="ds-find-regex"> regex</label>
+                <label class="ds-opt"><input type="checkbox" id="ds-find-case"> Aa</label>
+                <label class="ds-opt"><input type="checkbox" id="ds-find-word"> kata</label>
+                <span id="ds-find-count" class="ds-find-count"></span>
+                <button type="button" data-find="close" title="Tutup (Esc)">×</button>
+            </div>
+
             <div class="ds-editor-wrap">
                 <textarea id="ds-code" spellcheck="false" placeholder="Pilih berkas di kiri, atau buat berkas baru."></textarea>
                 <div id="ds-empty" class="ds-empty">
                     <h2>Editor siap</h2>
                     <p>Pilih berkas dari panel kiri. Simpan dengan <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
+                    <p class="ds-empty-keys"><kbd>Ctrl+P</kbd> buka cepat · <kbd>Ctrl+Shift+P</kbd> perintah · <kbd>F1</kbd> pintasan</p>
                 </div>
             </div>
+
+            <section id="ds-manager" class="ds-files" hidden aria-label="Manajer berkas">
+                <div class="ds-files-bar">
+                    <button type="button" id="dsm-up" class="dsm-icon" title="Naik satu folder">↑</button>
+                    <div id="dsm-path" class="dsm-path"></div>
+                    <button type="button" id="dsm-fav" class="dsm-icon" title="Favorit">★</button>
+                    <button type="button" id="dsm-reload" class="dsm-icon" title="Muat ulang (F5)">⟳</button>
+                </div>
+                <div class="ds-files-bar second">
+                    <input id="dsm-filter" type="search" placeholder="Saring nama berkas…" aria-label="Saring nama">
+                    <label class="ds-opt"><input type="checkbox" id="dsm-hidden"> berkas tersembunyi</label>
+                    <button type="button" id="dsm-sort" class="dsm-btn">Urut: nama ↑</button>
+                    <button type="button" id="dsm-findname" class="dsm-btn" title="Cari nama di semua folder">Cari nama</button>
+                    <button type="button" id="dsm-newfile" class="dsm-btn">+ Berkas</button>
+                    <button type="button" id="dsm-newfolder" class="dsm-btn">+ Folder</button>
+                    <button type="button" id="dsm-upload" class="dsm-btn gold">Unggah</button>
+                </div>
+                <div id="dsm-bulk" class="dsm-bulk" data-empty="true">
+                    <span id="dsm-selinfo">Belum ada yang dipilih</span>
+                    <button type="button" data-act="open">Buka</button>
+                    <button type="button" data-act="rename">Ubah nama</button>
+                    <button type="button" data-act="batchrename">Nama massal</button>
+                    <button type="button" data-act="copy">Salin</button>
+                    <button type="button" data-act="cut">Potong</button>
+                    <button type="button" data-act="paste">Tempel</button>
+                    <button type="button" data-act="duplicate">Duplikat</button>
+                    <button type="button" data-act="compress">Kompres</button>
+                    <button type="button" data-act="extract">Ekstrak</button>
+                    <button type="button" data-act="download">Unduh</button>
+                    <button type="button" data-act="props">Properti</button>
+                    <button type="button" data-act="delete" class="danger">Hapus</button>
+                    <button type="button" data-act="clear">Bersihkan pilihan</button>
+                </div>
+                <div class="dsm-head" aria-hidden="true">
+                    <span class="dsm-check"></span>
+                    <span class="dsm-ico"></span>
+                    <span class="dsm-nm">Nama</span>
+                    <span class="dsm-size">Ukuran</span>
+                    <span class="dsm-time">Diubah</span>
+                    <span class="dsm-mode">Izin</span>
+                </div>
+                <div id="dsm-list" class="dsm-list" tabindex="0"></div>
+                <progress id="dsm-progress" class="dsm-progress" max="100" value="0" hidden></progress>
+                <div class="dsm-foot">
+                    <span id="dsm-count">0 item</span>
+                    <span class="dsm-tip">Klik untuk pilih · Ctrl/Shift untuk banyak · klik dua kali untuk buka · seret berkas ke sini untuk unggah</span>
+                </div>
+                <input type="file" id="dsm-file" multiple hidden>
+            </section>
+
             <footer class="ds-status">
                 <span id="ds-status-path">—</span>
                 <span id="ds-status-pos">Ln 1, Col 1</span>
+                <span id="ds-status-sel">0 baris</span>
                 <span id="ds-status-mode">plain</span>
+                <span id="ds-status-eol">LF</span>
+                <span id="ds-status-indent">spasi 4</span>
                 <span id="ds-status-size">0 B</span>
                 <span id="ds-status-msg" class="ds-status-msg"></span>
             </footer>
@@ -93,6 +197,17 @@
             </div>
         </aside>
     </main>
+
+    <div id="ds-palette" class="ds-palette" hidden>
+        <div class="ds-palette-card">
+            <div class="ds-palette-top">
+                <span id="ds-palette-mode">PERINTAH</span>
+                <input id="ds-palette-q" type="text" placeholder="Ketik perintah atau nama berkas…" autocomplete="off" aria-label="Palet perintah">
+            </div>
+            <div id="ds-palette-list" class="ds-palette-list"></div>
+            <div class="ds-palette-foot"><kbd>↑</kbd><kbd>↓</kbd> pilih · <kbd>Enter</kbd> jalankan · <kbd>Esc</kbd> tutup</div>
+        </div>
+    </div>
 
     <div id="ds-modal" class="ds-modal" hidden>
         <div class="ds-modal-card">
@@ -126,6 +241,12 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/search/searchcursor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/fold/foldcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/fold/foldgutter.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/fold/brace-fold.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/fold/comment-fold.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/fold/xml-fold.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/css/css.js"></script>
@@ -144,6 +265,9 @@ window.NZ_DS = {
     csrf: @json(csrf_token()),
 };
 </script>
-<script src="/themes/nusantara/dev-studio.js?v=13"></script>
+<script src="/themes/nusantara/dev-studio.js?v=14.6"></script>
+<script src="/themes/nusantara/dev-ui.js?v=14.6"></script>
+<script src="/themes/nusantara/dev-files.js?v=14.6"></script>
+<script src="/themes/nusantara/dev-tools.js?v=14.6"></script>
 </body>
 </html>
