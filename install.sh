@@ -44,7 +44,7 @@ EOF
   esac
 done
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo /nonexistent)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd || echo /nonexistent)"
 if [[ -d "$HERE/theme/nusantara" ]]; then
   exec bash "$HERE/theme/install.sh" "${FLAGS[@]+"${FLAGS[@]}"}" ${PANEL:+"$PANEL"}
 fi

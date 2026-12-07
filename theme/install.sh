@@ -14,7 +14,7 @@
 set -euo pipefail
 
 PANEL_DIR="/var/www/pterodactyl"
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo /nonexistent)"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd || echo /nonexistent)"
 THEME_SRC="$SRC/nusantara"
 DEV_SRC="$SRC/dev-studio"
 BASE_ROUTES=""
