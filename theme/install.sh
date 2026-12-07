@@ -1,43 +1,85 @@
 #!/usr/bin/env bash
 # ============================================================================
 #  NUSANTARA THEME — installer panel Pterodactyl/Reviactyl
-#  Pakai:
-#    sudo bash install.sh                    # panel /var/www/pterodactyl
-#    sudo bash install.sh /path/panel        # panel lokasi lain
-#    sudo bash install.sh --with-reviactyl   # paksa pasang Reviactyl kalau belum ada
-#    sudo bash install.sh --uninstall        # lepas tema
+#
+#  Cara pakai:
+#    sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
+#    sudo bash install.sh                     # panel /var/www/pterodactyl
+#    sudo bash install.sh --panel /path/panel # panel di lokasi lain
+#    sudo bash install.sh --no-reviactyl      # jangan sentuh base panel
+#    sudo bash install.sh --fresh             # panel belum ada: pasang Reviactyl dulu
+#    sudo bash install.sh --uninstall         # lepas tema (data panel aman)
+#    sudo bash install.sh --help              # bantuan
 # ============================================================================
 set -euo pipefail
 
-PANEL_DIR="${1:-/var/www/pterodactyl}"
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PANEL_DIR="/var/www/pterodactyl"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo /nonexistent)"
 THEME_SRC="$SRC/nusantara"
 DEV_SRC="$SRC/dev-studio"
-DEST="$PANEL_DIR/public/themes/nusantara"
-BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
-BASE_ROUTES="$PANEL_DIR/routes/base.php"
+BASE_ROUTES=""
+BLADE=""
+DEST=""
 MARKER="themes/nusantara/nusantara.css"
 REVI_MARKER="themes/custom/aurora.css"
 V="15"
 REVI_RELEASE="https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz"
+REVI_INSTALLER="https://raw.githubusercontent.com/d-belli/reviactyl-installer/releases/latest/download/install.sh"
 CRON_FILE="/etc/cron.d/nusantara-theme"
 FORCE_REVIACTYL=0
+SKIP_REVIACTYL=0
+FRESH_PANEL=0
+ASSUME_YES=0
+UNINSTALL=0
 
-c_ok()   { printf '\033[32m  ok   %s\033[0m\n' "$1"; }
-c_info() { printf '\033[36m  ..   %s\033[0m\n' "$1"; }
-c_warn() { printf '\033[33m  !    %s\033[0m\n' "$1"; }
-c_err()  { printf '\033[31m  x    %s\033[0m\n' "$1"; }
+c_ok()   { printf '\033[32m  ok    %s\033[0m\n' "$1"; }
+c_info() { printf '\033[36m  ..    %s\033[0m\n' "$1"; }
+c_warn() { printf '\033[33m  !     %s\033[0m\n' "$1"; }
+c_err()  { printf '\033[31m  x     %s\033[0m\n' "$1"; }
+c_head() { printf '\n\033[1;36m[%s] %s\033[0m\n' "$1" "$2"; }
 
-for arg in "$@"; do
-  case "$arg" in
-    --with-reviactyl) FORCE_REVIACTYL=1 ;;
-    --uninstall) ;;
-    /*) PANEL_DIR="$arg" ;;
+usage() {
+  cat <<EOF
+  NUSANTARA THEME v$V
+
+  Pasang (panel sudah ada):
+    sudo bash install.sh                      panel di /var/www/pterodactyl
+    sudo bash install.sh --panel /path/panel  panel di lokasi lain
+
+  Panel belum ada sama sekali:
+    sudo bash install.sh --fresh              pasang Reviactyl dulu, lalu tema
+
+  Opsi:
+    --with-reviactyl   paksa refresh base Reviactyl walau sudah terdeteksi
+    --no-reviactyl     jangan sentuh base panel (gagal kalau bukan Reviactyl)
+    -y, --yes          jawab "ya" untuk semua konfirmasi
+    --uninstall        lepas tema (tema + hook + cron dibersihkan, data panel aman)
+    -h, --help         tampilkan bantuan ini
+
+  Butuh: root, PHP CLI, python3, curl, tar, composer (dipasang otomatis kalau belum ada).
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --panel|--dir) PANEL_DIR="${2:?--panel butuh path}"; shift 2 ;;
+    --with-reviactyl) FORCE_REVIACTYL=1; shift ;;
+    --no-reviactyl) SKIP_REVIACTYL=1; shift ;;
+    --fresh) FRESH_PANEL=1; shift ;;
+    -y|--yes) ASSUME_YES=1; shift ;;
+    --uninstall) UNINSTALL=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    -*) c_err "opsi ga dikenal: $1"; usage; exit 1 ;;
+    *) PANEL_DIR="$1"; shift ;;
   esac
 done
 
+BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
+BASE_ROUTES="$PANEL_DIR/routes/base.php"
+DEST="$PANEL_DIR/public/themes/nusantara"
+
 find_aurora() {
-  for c in "$SRC/aurora.css" "$SRC/../aurora.css" "$SRC/../../panel-theme/aurora.css"; do
+  for c in "$SRC/aurora.css" "$SRC/../aurora.css" "$SRC/../theme/aurora.css" "$SRC/../../panel-theme/aurora.css"; do
     [[ -f "$c" ]] && { echo "$c"; return 0; }
   done
   return 1
@@ -49,54 +91,113 @@ is_reviactyl() {
     || [[ -d "$PANEL_DIR/app/Services/Updates" && -f "$PANEL_DIR/app/Filament/Pages/SoftwareUpdates.php" ]]
 }
 
-# ---------------------------------------------------------------- reviactyl ---
+panel_ok() {
+  [[ -d "$PANEL_DIR" && -f "$PANEL_DIR/artisan" && -f "$PANEL_DIR/composer.json" ]]
+}
+
+web_user() {
+  if id www-data >/dev/null 2>&1; then echo www-data
+  elif id nginx >/dev/null 2>&1; then echo nginx
+  elif id apache >/dev/null 2>&1; then echo apache
+  else echo root
+  fi
+}
+
+confirm() {
+  local q="$1" def="${2:-y}" ans
+  [[ "$ASSUME_YES" -eq 1 ]] && return 0
+  [[ ! -t 0 ]] && return 0
+  read -r -p "  $q [Y/n] " ans
+  ans="${ans:-$def}"
+  [[ "$ans" =~ ^[Yy]$ ]]
+}
+
+ensure_composer() {
+  command -v composer >/dev/null && return 0
+  c_warn "composer belum ada, coba pasang otomatis"
+  if command -v php >/dev/null; then
+    curl -fsSL https://getcomposer.org/installer -o /tmp/composer-setup.php \
+      && php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer --quiet \
+      && rm -f /tmp/composer-setup.php \
+      && command -v composer >/dev/null && { c_ok "composer kepasang"; return 0; }
+  fi
+  rm -f /tmp/composer-setup.php 2>/dev/null || true
+  c_warn "composer gagal dipasang, dependency panel harus di-install manual"
+  return 1
+}
+
+# ---------------------------------------------------------------- uninstall ---
+if [[ "$UNINSTALL" -eq 1 ]]; then
+  echo; echo "  NUSANTARA THEME v$V — lepas tema"; echo "  ------------------------------"
+  if [[ ! -d "$PANEL_DIR" ]]; then c_err "folder panel ga ketemu: $PANEL_DIR"; exit 1; fi
+  if [[ -f "$BLADE.bak-nusantara" ]]; then
+    cp -a "$BLADE.bak-nusantara" "$BLADE"; c_ok "wrapper dibalikin dari backup"
+  elif [[ -f "$BLADE" ]]; then
+    sed -i "\#$MARKER#d; \#$REVI_MARKER#d; \#themes/nusantara/gaul.js#d; \#themes/nusantara/workspace.js#d; \#themes/nusantara/update-panel.js#d; \#themes/nusantara/dev-editor#d; \#themes/nusantara/toolkit#d; \#themes/nusantara/glass.css#d" "$BLADE"
+    c_ok "baris tema dibuang dari wrapper"
+  fi
+  rm -f "$CRON_FILE" 2>/dev/null || true
+  [[ -f "$PANEL_DIR/public/themes/custom/aurora.css" ]] && rm -f "$PANEL_DIR/public/themes/custom/aurora.css"
+  (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
+  c_ok "selesai. Data panel, database, dan .env ga disentuh."
+  echo "  Folder aset tema bisa dibuang manual: $DEST"
+  exit 0
+fi
+
+# ------------------------------------------------------------------ Reviactyl ---
 install_reviactyl() {
-  c_warn "Panel ini kelihatannya Pterodactyl biasa, belum Reviactyl."
-  c_warn "Tema Nusantara butuh base Reviactyl (aurora + Designify)."
-  echo
-  echo "  Paket Reviactyl bakal dipasang di: $PANEL_DIR"
-  echo "  File .env, database, dan public/themes tetap disimpan. Tetap lanjut?"
+  c_head "2/6" "Base panel belum Reviactyl — dipasang otomatis dulu"
+  echo "  Panel ini Pterodactyl biasa. Tema Nusantara butuh base Reviactyl (Filament + Designify)."
+  echo "  Yang bakal dilakukan: backup .env + public/themes, unduh rilis Reviactyl terbaru,"
+  echo "  timpa file panel, composer install, migrate --seed, rapikan permission."
   echo
 
-  local answer="${NZ_AUTO_REVIACTYL:-}"
-  if [[ -z "$answer" ]]; then
-    if [[ -t 0 ]]; then
-      read -r -p "  Lanjut pasang Reviactyl? [Y/n] " answer
-      answer="${answer:-y}"
-    else
-      answer="n"
-    fi
+  if [[ "$SKIP_REVIACTYL" -eq 1 ]]; then
+    c_err "Dipilih --no-reviactyl, tapi base panel belum Reviactyl. Dibatalkan."
+    exit 2
   fi
-  if [[ ! "$answer" =~ ^[Yy]$ ]]; then
-    c_err "Dibatalin. Pasang Reviactyl dulu, atau jalanin: sudo bash install.sh --with-reviactyl"
+  if ! confirm "Lanjut pasang base Reviactyl sekarang?"; then
+    c_err "Dibatalkan. Jalankan lagi tanpa --no-reviactyl kalau mau tema dipasang."
     exit 2
   fi
 
-  command -v curl >/dev/null || { c_err "curl belum ada, install dulu."; exit 1; }
-  command -v tar  >/dev/null || { c_err "tar belum ada, install dulu."; exit 1; }
+  command -v curl >/dev/null || { c_err "curl belum ada: apt install -y curl"; exit 1; }
+  command -v tar  >/dev/null || { c_err "tar belum ada: apt install -y tar"; exit 1; }
+  command -v php  >/dev/null || { c_err "php belum ada, installer panel ga bisa lanjut"; exit 1; }
 
-  local tmp backup
+  local tmp backup phpv
   tmp="$(mktemp -d)"
   backup="/root/nusantara-reviactyl-backup-$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$backup"
 
-  c_info "backup .env + tema ke $backup"
+  phpv="$(php -r 'echo PHP_VERSION;' 2>/dev/null || echo 0)"
+  c_info "PHP terdeteksi: $phpv"
+  if php -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' 2>/dev/null; then
+    :
+  else
+    c_err "Reviactyl butuh PHP 8.2+ (disarankan 8.3/8.5). Upgrade PHP dulu."
+    rm -rf "$tmp"; exit 1
+  fi
+  php -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' 2>/dev/null \
+    || c_warn "PHP < 8.3: Reviactyl v26 minta 8.3+. Kalau panel error, upgrade PHP."
+
+  c_info "backup .env + public/themes ke $backup"
   [[ -f "$PANEL_DIR/.env" ]] && cp -a "$PANEL_DIR/.env" "$backup/.env"
   [[ -d "$PANEL_DIR/public/themes" ]] && cp -a "$PANEL_DIR/public/themes" "$backup/themes"
-  [[ -d "$PANEL_DIR/storage" ]] || mkdir -p "$PANEL_DIR/storage"
+  [[ -f "$PANEL_DIR/composer.json" ]] && cp -a "$PANEL_DIR/composer.json" "$backup/composer.json"
+  mkdir -p "$PANEL_DIR/storage" "$PANEL_DIR/bootstrap/cache"
 
-  c_info "unduh Reviactyl terbaru"
+  c_info "unduh rilis Reviactyl terbaru"
   if ! curl -fsSL -o "$tmp/panel.tar.gz" "$REVI_RELEASE"; then
     c_err "gagal unduh $REVI_RELEASE"
-    rm -rf "$tmp"
-    exit 1
+    rm -rf "$tmp"; exit 1
   fi
 
   c_info "ekstrak paket"
   mkdir -p "$tmp/panel"
   tar -xzf "$tmp/panel.tar.gz" -C "$tmp/panel"
 
-  c_info "pasang file panel (config, app, resources, routes, vendor kalau ada)"
+  c_info "salin file panel (config, app, resources, routes, public, vendor)"
   for item in "$tmp/panel"/*; do
     local name; name="$(basename "$item")"
     case "$name" in
@@ -109,54 +210,97 @@ install_reviactyl() {
   [[ -d "$backup/themes" ]] && cp -a "$backup/themes/." "$PANEL_DIR/public/themes/" 2>/dev/null || true
   chmod -R 755 "$PANEL_DIR/storage" "$PANEL_DIR/bootstrap/cache" 2>/dev/null || true
 
-  if command -v composer >/dev/null && [[ ! -d "$PANEL_DIR/vendor" ]]; then
-    c_info "composer install"
-    (cd "$PANEL_DIR" && composer install --no-dev --no-interaction --prefer-dist) || c_warn "composer install gagal, cek manual"
+  if ensure_composer; then
+    c_info "composer install (butuh beberapa menit)"
+    (cd "$PANEL_DIR" && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader) \
+      || c_warn "composer install gagal, cek manual: cd $PANEL_DIR && composer install --no-dev"
   fi
 
-  if [[ -f "$PANEL_DIR/artisan" ]]; then
-    c_info "migrasi database"
-    (cd "$PANEL_DIR" && php artisan migrate --force --no-interaction) || c_warn "migrasi gagal, cek manual"
-  fi
+  c_info "migrasi database"
+  (cd "$PANEL_DIR" && php artisan migrate --seed --force --no-interaction) || c_warn "migrasi gagal, cek manual"
+
+  c_info "rapikan permission ($(web_user):$(web_user))"
+  chown -R "$(web_user):$(web_user)" "$PANEL_DIR" 2>/dev/null || true
+  chmod -R 755 "$PANEL_DIR/storage" "$PANEL_DIR/bootstrap/cache" 2>/dev/null || true
+
+  systemctl restart pteroq >/dev/null 2>&1 || true
+  systemctl restart pteroq.service >/dev/null 2>&1 || true
 
   rm -rf "$tmp"
-  c_ok "Reviactyl kepasang. Backup lama ada di $backup"
+  if is_reviactyl; then
+    c_ok "Reviactyl kepasang. Backup lama: $backup"
+  else
+    c_err "Reviactyl belum terdeteksi setelah instalasi. Cek manual, lalu jalankan installer lagi."
+    exit 1
+  fi
 }
 
-# --------------------------------------------------------------- uninstall ---
-if [[ "${1:-}" == "--uninstall" ]]; then
-  PANEL_DIR="${2:-/var/www/pterodactyl}"
-  BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
-  if [[ -f "$BLADE.bak-nusantara" ]]; then
-    cp -a "$BLADE.bak-nusantara" "$BLADE"; c_ok "wrapper dibalikin dari backup"
-  elif [[ -f "$BLADE" ]]; then
-    sed -i "\#$MARKER#d; \#$REVI_MARKER#d; \#themes/nusantara/gaul.js#d; \#themes/nusantara/workspace.js#d; \#themes/nusantara/update-panel.js#d; \#themes/nusantara/dev-editor#d" "$BLADE"
-    c_ok "baris tema dibuang dari wrapper"
+# ------------------------------------------------ panel belum ada (fresh) ---
+install_fresh_panel() {
+  c_head "1/6" "Panel belum ada — pasang Reviactyl fresh dulu"
+  echo "  Folder $PANEL_DIR belum ada atau belum lengkap."
+  echo "  Installer bakal jalanin reviactyl-installer (panel + dependency + database + nginx)."
+  echo "  Proses ini butuh domain yang sudah diarahkan ke VPS dan koneksi internet."
+  echo
+  if ! confirm "Pasang Reviactyl fresh sekarang?"; then
+    c_err "Dibatalkan. Pasang Reviactyl dulu, lalu jalankan installer ini lagi."
+    exit 1
   fi
-  rm -f "$CRON_FILE" 2>/dev/null || true
-  rm -f "$PANEL_DIR/public/themes/custom/aurora.css"
-  if [[ -d "$PANEL_DIR" ]]; then
-    (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true)
+  if ! bash -c "bash <(curl -fsSL $REVI_INSTALLER)"; then
+    c_err "Instalasi Reviactyl gagal/dibatalkan. Beresin dulu, lalu jalankan installer ini lagi."
+    exit 1
   fi
-  c_ok "selesai. Folder public/themes/nusantara bisa lu hapus manual."
-  exit 0
+  if ! panel_ok; then
+    c_err "Panel masih ga terdeteksi di $PANEL_DIR setelah instalasi."
+    exit 1
+  fi
+  c_ok "Reviactyl fresh siap, lanjut pasang tema"
+}
+
+# ------------------------------------------------------------------- start ---
+[[ "$(id -u)" -eq 0 ]] || { c_err "installer harus dijalanin sebagai root (sudo)"; exit 1; }
+
+echo
+echo "  ============================================"
+echo "    NUSANTARA THEME v$V — installer panel"
+echo "    Pterodactyl / Reviactyl"
+echo "  ============================================"
+echo "  Panel     : $PANEL_DIR"
+echo "  Langkah   : 1) cek sistem  2) base Reviactyl  3) aset tema"
+echo "              4) Dev Studio  5) hook admin + cron  6) wrapper & cache"
+echo "  Batal     : Ctrl+C"
+echo
+
+# --- 1. sistem ---------------------------------------------------------------
+c_head "1/6" "Cek sistem"
+if ! panel_ok; then
+  if [[ "$FRESH_PANEL" -eq 1 ]]; then
+    install_fresh_panel
+  else
+    c_err "Panel belum ada di $PANEL_DIR."
+    echo "        Kalau VPS-nya masih kosong, jalanin:"
+    echo "          sudo bash install.sh --fresh"
+    echo "        Atau pasang panel dulu, lalu ulangi installer ini."
+    exit 1
+  fi
 fi
 
-echo; echo "  NUSANTARA THEME v$V — installer"; echo "  ------------------------------"
-
-[[ -d "$PANEL_DIR" ]] || { c_err "folder panel ga ketemu: $PANEL_DIR"; exit 1; }
 [[ -d "$THEME_SRC" ]] || { c_err "folder 'nusantara' ga ada di sebelah install.sh"; exit 1; }
-[[ -f "$BLADE" ]]     || { c_err "wrapper.blade.php ga ketemu"; exit 1; }
+[[ -f "$BLADE" ]]     || { c_err "wrapper.blade.php ga ketemu di $PANEL_DIR"; exit 1; }
 command -v php >/dev/null || { c_err "php ga ada di PATH"; exit 1; }
+command -v python3 >/dev/null || { c_err "python3 belum ada: apt install -y python3"; exit 1; }
+c_ok "panel + PHP + python3 siap"
 
-# --- 1. base Reviactyl -------------------------------------------------------
-if is_reviactyl; then
-  c_ok "base Reviactyl kedetek"
+# --- 2. base Reviactyl -------------------------------------------------------
+if is_reviactyl && [[ "$FORCE_REVIACTYL" -eq 0 ]]; then
+  c_head "2/6" "Base Reviactyl"
+  c_ok "Reviactyl kedetek, base panel ga disentuh"
 else
   install_reviactyl
 fi
 
-# --- 2. baseline aurora (kalau belum ada) ------------------------------------
+# --- 3. aset tema ------------------------------------------------------------
+c_head "3/6" "Pasang aset tema"
 AURORA="$(find_aurora || true)"
 mkdir -p "$PANEL_DIR/public/themes/custom"
 if [[ -n "${AURORA:-}" && ! -f "$PANEL_DIR/public/themes/custom/aurora.css" ]]; then
@@ -177,18 +321,17 @@ PY
 fi
 c_ok "baseline aurora siap"
 
-# --- 3. aset tema ------------------------------------------------------------
 c_info "salin aset tema ke $DEST"
 mkdir -p "$DEST"
 cp -a "$THEME_SRC/." "$DEST/"
 echo "$V" > "$DEST/VERSION"
-chown -R www-data:www-data "$DEST" 2>/dev/null || true
+chown -R "$(web_user):$(web_user)" "$DEST" 2>/dev/null || true
 chmod -R 775 "$DEST" 2>/dev/null || true
 c_ok "aset tema kepasang ($(find "$DEST" -type f | wc -l) berkas)"
 
-# --- 4. Dev Studio + update tema --------------------------------------------
+# --- 4. Dev Studio -----------------------------------------------------------
+c_head "4/6" "Dev Studio + update tema"
 if [[ -f "$DEV_SRC/dev-studio.blade.php" ]]; then
-  c_info "pasang Dev Studio + update tema"
   mkdir -p "$PANEL_DIR/resources/views/nusantara" \
            "$PANEL_DIR/app/Http/Controllers/Nusantara" \
            "$PANEL_DIR/app/Services/Nusantara" \
@@ -202,14 +345,14 @@ if [[ -f "$DEV_SRC/dev-studio.blade.php" ]]; then
   [[ -f "$DEV_SRC/AutoUpdateThemeCommand.php" ]] && cp -a "$DEV_SRC/AutoUpdateThemeCommand.php" "$PANEL_DIR/app/Console/Commands/Nusantara/"
   [[ -f "$DEV_SRC/nusantara-routes.php" ]] && cp -a "$DEV_SRC/nusantara-routes.php" "$PANEL_DIR/routes/nusantara.php"
 
-  # updater butuh izin tulis buat nimpa file pas update tema
-  chown -R www-data:www-data "$PANEL_DIR/app/Http/Controllers/Nusantara" \
-                             "$PANEL_DIR/app/Services/Nusantara" \
-                             "$PANEL_DIR/resources/views/nusantara" 2>/dev/null || true
+  # updater jalan sebagai web user, jadi file ini harus bisa ditulis
+  chown -R "$(web_user):$(web_user)" "$PANEL_DIR/app/Http/Controllers/Nusantara" \
+                                     "$PANEL_DIR/app/Services/Nusantara" \
+                                     "$PANEL_DIR/resources/views/nusantara" 2>/dev/null || true
   chmod -R 775 "$PANEL_DIR/app/Http/Controllers/Nusantara" \
                "$PANEL_DIR/app/Services/Nusantara" \
                "$PANEL_DIR/resources/views/nusantara" 2>/dev/null || true
-  [[ -f "$PANEL_DIR/routes/nusantara.php" ]] && chown www-data:www-data "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
+  [[ -f "$PANEL_DIR/routes/nusantara.php" ]] && chown "$(web_user):$(web_user)" "$PANEL_DIR/routes/nusantara.php" 2>/dev/null || true
 
   if [[ -f "$BASE_ROUTES" ]] && ! grep -qF "nusantara.php" "$BASE_ROUTES"; then
     cp -a "$BASE_ROUTES" "$BASE_ROUTES.bak-nusantara"
@@ -222,10 +365,13 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("[nusantara] routes/nusantara.php di-require dari routes/base.php")
 PY
   fi
-  c_ok "Dev Studio + update tema kepasang"
+  c_ok "Dev Studio + update tema kepasang (route /dev-studio)"
+else
+  c_warn "folder dev-studio ga ada, Dev Studio dilewati"
 fi
 
-# --- 5b. admin Filament (Reviactyl) -----------------------------------------
+# --- 5. admin Filament + cron ------------------------------------------------
+c_head "5/6" "Hook admin + auto update"
 patch_admin_provider() {
   local prov="$PANEL_DIR/app/Providers/Filament/AdminPanelProvider.php"
   [[ -f "$prov" ]] || return 0
@@ -235,16 +381,19 @@ patch_admin_provider() {
     cp -a "$prov" "$prov.bak-nusantara"
     python3 "$SRC/tools/patch-admin-hook.py" "$prov" "$V"
   fi
-  chown www-data:www-data "$prov" 2>/dev/null || true
+  chown "$(web_user):$(web_user)" "$prov" 2>/dev/null || true
 }
-patch_admin_provider
-c_ok "aset admin (Designify, bahasa, update tema) kepasang"
+if [[ -f "$SRC/tools/patch-admin-hook.py" ]]; then
+  patch_admin_provider
+  c_ok "aset admin (Designify, bahasa, update tema) kepasang"
+else
+  c_warn "tools/patch-admin-*.py ga ada, hook admin dilewati"
+fi
 
-# --- 5. cron auto update -----------------------------------------------------
 if [[ -d /etc/cron.d && -w /etc/cron.d ]]; then
   if cat > "$CRON_FILE" <<EOF
 # Tema Nusantara — auto update (bisa dimatiin dari admin: Software Update)
-*/30 * * * * www-data cd $PANEL_DIR && php artisan nusantara:auto-update >> /var/log/nusantara-update.log 2>&1
+*/30 * * * * $(web_user) cd $PANEL_DIR && php artisan nusantara:auto-update >> /var/log/nusantara-update.log 2>&1
 EOF
   then
     chmod 0644 "$CRON_FILE" 2>/dev/null || true
@@ -256,8 +405,8 @@ else
   c_warn "folder /etc/cron.d ga bisa ditulis, auto update lewat cron dilewati"
 fi
 
-# --- 6. wrapper --------------------------------------------------------------
-ASSETS_OLD='nusantara.css'
+# --- 6. wrapper + cache ------------------------------------------------------
+c_head "6/6" "Tempel aset ke wrapper + bersihkan cache"
 if grep -qF "$MARKER" "$BLADE"; then
   sed -i "s|nusantara.css?v=[0-9]*|nusantara.css?v=$V|g; s|glass.css?v=[0-9]*|glass.css?v=$V|g; s|toolkit.css?v=[0-9]*|toolkit.css?v=$V|g; s|toolkit.js?v=[0-9]*|toolkit.js?v=$V|g; s|nusantara.js?v=[0-9]*|nusantara.js?v=$V|g; s|dev-editor.css?v=[0-9]*|dev-editor.css?v=$V|g; s|dev-editor.js?v=[0-9]*|dev-editor.js?v=$V|g" "$BLADE"
   python3 - "$BLADE" "$V" <<'PY'
@@ -308,21 +457,41 @@ PY
   c_ok "wrapper dipatch (backup: wrapper.blade.php.bak-nusantara)"
 fi
 
-# updater jalan sebagai www-data, jadi wrapper harus bisa ditulis biar
+# updater jalan sebagai web user, jadi wrapper harus bisa ditulis biar
 # aset baru (dev-editor.js dll) bisa nempel sendiri pas auto update
-chown www-data:www-data "$BLADE" 2>/dev/null || true
+chown "$(web_user):$(web_user)" "$BLADE" 2>/dev/null || true
 
 c_info "bersihkan cache"
 (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
 c_ok "cache dibersihkan"
 
+echo
+echo "  ============================================"
+echo "    SELESAI — Nusantara v$V kepasang"
+echo "  ============================================"
 cat <<EOF
+  Cara pakai:
+    1. Buka panel di browser, login, lalu hard-refresh (Ctrl+Shift+R).
+    2. Tema langsung aktif: dasbor, sidebar, command palette (Ctrl+Shift+P),
+       panel tampilan (Ctrl+Shift+L), daftar pintasan (Shift+/).
+    3. Dev Studio ada di /dev-studio (butuh role admin).
+    4. Editor kode panel (Monaco/CodeMirror) dapat toolbar "Editor Nusantara"
+       dari file mana pun di file manager.
+    5. Update tema: Admin > Software Update > kartu "Tema Nusantara",
+       atau otomatis tiap 30 menit lewat cron.
 
-  Selesai. Tema Nusantara v$V terpasang.
-    tema       : $DEST
-    wrapper    : $BLADE
-    auto update: $CRON_FILE (bisa dimatiin dari admin > Software Update)
-    undo       : sudo bash install.sh --uninstall
+  Lokasi hasil:
+    tema        : $DEST
+    wrapper     : $BLADE (backup .bak-nusantara)
+    auto update : $CRON_FILE
+    log update  : /var/log/nusantara-update.log
 
-  Buka panel lalu hard-refresh (Ctrl+Shift+R).
+  Perintah lain:
+    sudo bash install.sh          pasang ulang / update aset (aman, idempoten)
+    sudo bash install.sh --uninstall   lepas tema, data panel aman
+    php artisan nusantara:auto-update  update tema manual dari terminal
+
+  Kalau panel blank setelah pasang: cek permission storage/bootstrap/cache,
+  lalu jalankan ulang installer ini. Update Reviactyl bisa nimpa wrapper —
+  tinggal jalankan installer lagi atau pakai tombol update tema.
 EOF
