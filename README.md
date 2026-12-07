@@ -895,13 +895,13 @@ Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bah
 **Pasang sekali jalan:**
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)"
 ```
 
 VPS masih kosong, belum ada panel sama sekali:
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh) --fresh
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)" _ --fresh
 ```
 
 Panel di lokasi lain, paksa refresh base, atau lepas tema:
