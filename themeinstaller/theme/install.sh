@@ -18,7 +18,7 @@ BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
 BASE_ROUTES="$PANEL_DIR/routes/base.php"
 MARKER="themes/nusantara/nusantara.css"
 REVI_MARKER="themes/custom/aurora.css"
-V="14"
+V="15"
 REVI_RELEASE="https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz"
 CRON_FILE="/etc/cron.d/nusantara-theme"
 FORCE_REVIACTYL=0
@@ -130,7 +130,7 @@ if [[ "${1:-}" == "--uninstall" ]]; then
   if [[ -f "$BLADE.bak-nusantara" ]]; then
     cp -a "$BLADE.bak-nusantara" "$BLADE"; c_ok "wrapper dibalikin dari backup"
   elif [[ -f "$BLADE" ]]; then
-    sed -i "\#$MARKER#d; \#$REVI_MARKER#d; \#themes/nusantara/gaul.js#d; \#themes/nusantara/workspace.js#d; \#themes/nusantara/update-panel.js#d" "$BLADE"
+    sed -i "\#$MARKER#d; \#$REVI_MARKER#d; \#themes/nusantara/gaul.js#d; \#themes/nusantara/workspace.js#d; \#themes/nusantara/update-panel.js#d; \#themes/nusantara/dev-editor#d" "$BLADE"
     c_ok "baris tema dibuang dari wrapper"
   fi
   rm -f "$CRON_FILE" 2>/dev/null || true
@@ -259,7 +259,7 @@ fi
 # --- 6. wrapper --------------------------------------------------------------
 ASSETS_OLD='nusantara.css'
 if grep -qF "$MARKER" "$BLADE"; then
-  sed -i "s|nusantara.css?v=[0-9]*|nusantara.css?v=$V|g; s|glass.css?v=[0-9]*|glass.css?v=$V|g; s|toolkit.css?v=[0-9]*|toolkit.css?v=$V|g; s|toolkit.js?v=[0-9]*|toolkit.js?v=$V|g; s|nusantara.js?v=[0-9]*|nusantara.js?v=$V|g" "$BLADE"
+  sed -i "s|nusantara.css?v=[0-9]*|nusantara.css?v=$V|g; s|glass.css?v=[0-9]*|glass.css?v=$V|g; s|toolkit.css?v=[0-9]*|toolkit.css?v=$V|g; s|toolkit.js?v=[0-9]*|toolkit.js?v=$V|g; s|nusantara.js?v=[0-9]*|nusantara.js?v=$V|g; s|dev-editor.css?v=[0-9]*|dev-editor.css?v=$V|g; s|dev-editor.js?v=[0-9]*|dev-editor.js?v=$V|g" "$BLADE"
   python3 - "$BLADE" "$V" <<'PY'
 import io, sys, re
 p, v = sys.argv[1], sys.argv[2]
@@ -268,6 +268,8 @@ need = [
     ('nusantara/gaul.js', '    <script defer src="/themes/nusantara/gaul.js?v=%s"></script>\n' % v),
     ('nusantara/workspace.js', '    <script defer src="/themes/nusantara/workspace.js?v=%s"></script>\n' % v),
     ('nusantara/update-panel.js', '    <script defer src="/themes/nusantara/update-panel.js?v=%s"></script>\n' % v),
+    ('nusantara/dev-editor.css', '    <link rel="stylesheet" href="/themes/nusantara/dev-editor.css?v=%s">\n' % v),
+    ('nusantara/dev-editor.js', '    <script defer src="/themes/nusantara/dev-editor.js?v=%s"></script>\n' % v),
 ]
 for key, tag in need:
     if key not in s:
@@ -293,7 +295,9 @@ tag = (
     '    <script defer src="/themes/nusantara/gaul.js?v=%s"></script>\n'
     '    <script defer src="/themes/nusantara/workspace.js?v=%s"></script>\n'
     '    <script defer src="/themes/nusantara/update-panel.js?v=%s"></script>\n'
-) % (v, v, v, v, v, v, v, v)
+    '    <link rel="stylesheet" href="/themes/nusantara/dev-editor.css?v=%s">\n'
+    '    <script defer src="/themes/nusantara/dev-editor.js?v=%s"></script>\n'
+) % (v, v, v, v, v, v, v, v, v, v)
 if "</head>" in s:
     s = s.replace("</head>", tag + "</head>", 1)
 else:
