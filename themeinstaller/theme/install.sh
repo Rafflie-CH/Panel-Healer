@@ -308,6 +308,10 @@ PY
   c_ok "wrapper dipatch (backup: wrapper.blade.php.bak-nusantara)"
 fi
 
+# updater jalan sebagai www-data, jadi wrapper harus bisa ditulis biar
+# aset baru (dev-editor.js dll) bisa nempel sendiri pas auto update
+chown www-data:www-data "$BLADE" 2>/dev/null || true
+
 c_info "bersihkan cache"
 (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
 c_ok "cache dibersihkan"

@@ -126,6 +126,43 @@ class ThemeUpdater
     }
 
     /**
+     * Pastiin aset baru (misal editor pendamping) ikut kebaca panel.
+     * Dipanggil tiap update biar panel lama gak ketinggalan <script>-nya.
+     */
+    private function patchWrapperAssets(string $version): void
+    {
+        $blade = resource_path('views/templates/wrapper.blade.php');
+        if (!File::exists($blade) || !is_writable($blade)) {
+            return;
+        }
+
+        $original = (string) File::get($blade);
+        $s = $original;
+        $base = '/themes/nusantara/';
+
+        $needed = [
+            'nusantara/dev-editor.css' => '<link rel="stylesheet" href="' . $base . 'dev-editor.css?v=' . $version . '">',
+            'nusantara/dev-editor.js' => '<script defer src="' . $base . 'dev-editor.js?v=' . $version . '"></script>',
+        ];
+
+        foreach ($needed as $key => $tag) {
+            if (strpos($s, $key) === false && strpos($s, '</head>') !== false) {
+                $s = str_replace('</head>', '    ' . $tag . "\n</head>", $s);
+            }
+        }
+
+        $s = (string) preg_replace(
+            '#(/themes/nusantara/[A-Za-z0-9._-]+\.(?:css|js))\?v=[0-9]+#i',
+            '$1?v=' . $version,
+            $s
+        );
+
+        if ($s !== $original) {
+            File::put($blade, $s);
+        }
+    }
+
+    /**
      * Tarik paket tema terbaru dari GitHub lalu pasang ke public/themes/nusantara.
      * Aman: kalau gagal di tengah jalan, folder lama dibiarkan.
      */
@@ -181,6 +218,7 @@ class ThemeUpdater
             }
 
             $installed = $this->localVersion();
+            $this->patchWrapperAssets($installed);
 
             // dev studio (kalau folder panel ngizinin)
             $studio = $roots[0] . '/theme/dev-studio';
