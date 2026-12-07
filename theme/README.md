@@ -9,7 +9,7 @@ bawaan panel (Monaco/CodeMirror).
 Panel sudah ada (Pterodactyl atau Reviactyl):
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)"
 ```
 
 Dari clone lokal:

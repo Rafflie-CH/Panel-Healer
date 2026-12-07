@@ -3,7 +3,7 @@
 #  NUSANTARA THEME — auto installer
 #
 #  Pasang sekali jalan:
-#    sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
+#    sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)"
 #
 #  Opsi lain:
 #    sudo bash install.sh --help        bantuan lengkap
@@ -16,6 +16,8 @@ BRANCH="${NUSANTARA_BRANCH:-main}"
 
 PANEL=""
 FLAGS=()
+# `bash -c "<script>" --flag` bikin flag nempel di $0, jadi diangkat ke argumen
+[[ "${0:-}" == --* ]] && set -- "$0" "$@"
 for arg in "$@"; do
   case "$arg" in
     -h|--help)

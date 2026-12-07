@@ -3,7 +3,7 @@
 #  NUSANTARA THEME — installer panel Pterodactyl/Reviactyl
 #
 #  Cara pakai:
-#    sudo bash <(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)
+#    sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/Rafflie-CH/Panel-Healer/main/install.sh)"
 #    sudo bash install.sh                     # panel /var/www/pterodactyl
 #    sudo bash install.sh --panel /path/panel # panel di lokasi lain
 #    sudo bash install.sh --no-reviactyl      # jangan sentuh base panel
