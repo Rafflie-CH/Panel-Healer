@@ -13,7 +13,8 @@
     // panel admin itu SPA (Livewire): rute bisa berubah tanpa reload,
     // jadi jangan return permanen di awal — cek rute tiap kali mount.
     function isPage() {
-        return /^\/admin\/software-updates?\/?$/.test(location.pathname);
+        var p = location.pathname;
+        return /software[-_]?updates?/i.test(p) || /\/admin\/.*update/i.test(p);
     }
 
     var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';

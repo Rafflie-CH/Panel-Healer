@@ -13,7 +13,7 @@
     var PREF_DEFAULTS = { theme: null, glass: 2, accent: 'gold', customColor: '#E3B04B', density: 'normal', font: 'm', contrast: 'normal', focus: 'off', global: false };
 
     function isAuthPage() {
-        return /^\/auth(\/|$)/.test(location.pathname);
+        return /^\/auth(\/|$)/.test(location.pathname) || /^\/login(\/|$)/.test(location.pathname);
     }
 
     function isAdminArea() {
@@ -21,8 +21,9 @@
     }
 
     function isAdminUser() {
-        var u = window.PanelUser || {};
-        return u.root_admin === true || u.root_admin === 1 || u.root_admin === '1' || u.admin === true;
+        var u = window.PanelUser || window.PterodactylUser || {};
+        var v = (u.root_admin !== undefined ? u.root_admin : u.admin);
+        return v === true || v === 1 || v === '1';
     }
 
     function storageKey(user) {

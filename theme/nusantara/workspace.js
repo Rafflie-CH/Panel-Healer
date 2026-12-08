@@ -15,8 +15,10 @@
         return m ? m[1] : '18';
     })();
     function isAdmin() {
-        var u = window.PanelUser || {};
-        return u.root_admin === true || u.root_admin === 1 || u.root_admin === '1' || u.admin === true;
+        var u = window.PanelUser || window.PterodactylUser || {};
+        var v = (u.root_admin !== undefined ? u.root_admin : (u.admin_role !== undefined ? u.admin_role : u.admin));
+        // only real root admin; never guess from DOM
+        return v === true || v === 1 || v === '1';
     }
     function path() { return location.pathname; }
 
@@ -25,6 +27,7 @@
     function hiddenHere() {
         var p = path();
         return /^\/auth(\/|$)/.test(p)
+            || /^\/login(\/|$)/.test(p)
             || /^\/admin(\/|$)/.test(p)
             || /^\/dev-studio(\/|$)/.test(p)
             || /^\/admin\/designify/.test(p)

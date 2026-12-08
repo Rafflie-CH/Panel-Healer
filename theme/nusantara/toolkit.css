@@ -752,43 +752,11 @@ html:not(.dark) .nz-up-auto { background: rgba(201, 143, 38, 0.06); border-color
 .nz-switch-label { display: inline-flex; flex-direction: column; line-height: 1.35; }
 .nz-switch-label em { display: block; }
 
-/* ---------- quicknav mobile: jadi bottom bar, ga numpuk konten ---------- */
+/* quicknav dimatiin: nav bawaan panel + dock/status bar udah cukup.
+   Dulu ini jadi bottom bar di mobile dan bentrok/dobel sama nav bawaan. */
+.nz-quicknav { display: none !important; }
 @media (max-width: 1023px) {
-    .nz-quicknav {
-        left: 0;
-        right: 0;
-        bottom: 26px;
-        top: auto;
-        flex-direction: row;
-        align-items: stretch;
-        justify-content: space-around;
-        gap: 0;
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        background: rgba(6, 18, 30, 0.94);
-        border-top: 1px solid rgba(148, 178, 205, 0.16);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-    }
-    html:not(.dark) .nz-quicknav { background: rgba(255, 253, 248, 0.96); }
-    .nz-qn {
-        flex: 1;
-        flex-direction: column;
-        gap: 3px;
-        padding: 7px 4px;
-        border: 0;
-        border-radius: 10px;
-        background: transparent;
-        box-shadow: none;
-        font-size: 10px;
-        justify-content: center;
-    }
-    .nz-qn span { display: inline !important; }
-    .nz-qn:hover { transform: none; }
-    .nz-qn-active { background: linear-gradient(180deg, rgba(240, 193, 100, 0.28), rgba(217, 160, 56, 0.12)); color: #ffe6a8; box-shadow: inset 0 0 0 1px rgba(227, 176, 75, 0.45); }
-    .nz-fab { display: none !important; }
-    .nz-top { bottom: 96px; }
-    body { padding-bottom: 76px; }
-    html.nz-has-status body { padding-bottom: 92px; }
+    .nz-top { bottom: 86px; }
 }
 
 /* desktop: dock udah cukup, quicknav ngambang & fab disembunyiin biar ga dobel */

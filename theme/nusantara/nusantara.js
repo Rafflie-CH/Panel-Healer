@@ -50,8 +50,9 @@
     }
 
     function isAdminUser() {
-        var u = window.PanelUser || {};
-        return u.root_admin === true || u.root_admin === 1 || u.root_admin === '1' || u.admin === true;
+        var u = window.PanelUser || window.PterodactylUser || {};
+        var v = (u.root_admin !== undefined ? u.root_admin : u.admin);
+        return v === true || v === 1 || v === '1';
     }
 
     function ensureHeroAdmin() {
@@ -218,6 +219,26 @@
         if (/reviactyl/i.test(document.title)) document.title = document.title.replace(/reviactyl(™|\s*panel)?/gi, 'Nusantara');
     }
 
+    /* ---------------- solidify profile/account dropdown ---------------- */
+    function solidifyPopovers() {
+        var needles = ['Keluar', 'Profil', 'Pengaturan akun', 'Akun'];
+        document.querySelectorAll('div, nav, section').forEach(function (el) {
+            var style = window.getComputedStyle(el);
+            if (style.position !== 'absolute' && style.position !== 'fixed') return;
+            var z = parseInt(style.zIndex, 10);
+            if (isNaN(z) || z < 40) return;
+            var txt = (el.innerText || '').slice(0, 200);
+            var match = needles.some(function (n) { return txt.indexOf(n) !== -1; });
+            if (!match) return;
+            el.style.background = 'linear-gradient(160deg, rgba(17, 38, 59, 0.99), rgba(5, 16, 28, 1))';
+            el.style.backdropFilter = 'none';
+            el.style.webkitBackdropFilter = 'none';
+            el.style.border = '1px solid rgba(227, 176, 75, 0.24)';
+            el.style.boxShadow = '0 30px 70px -32px rgba(0, 0, 0, 0.95)';
+            el.style.opacity = '1';
+        });
+    }
+
     /* ---------------- boot & keep in sync with the SPA ---------------- */
     function apply() {
         injectBrandNote();
@@ -227,6 +248,7 @@
         injectLoginBrand();
         brandTitle();
         scrubReviactyl();
+        solidifyPopovers();
     }
 
     var queued = false;
