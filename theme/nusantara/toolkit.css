@@ -687,9 +687,18 @@ body:has(.designify-editor) .nz-quicknav { display: none !important; }
 .nz-up-btn:hover { transform: translateY(-1px); }
 .nz-up-btn.gold { background: linear-gradient(160deg, #f0c66a, #d9a13a); border-color: transparent; color: #22180a; }
 .nz-up-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-.nz-up-auto { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
+.nz-up-auto { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; cursor: pointer; }
 .nz-up-auto em { font-style: normal; font-size: 10.5px; opacity: 0.55; }
 .nz-update-msg { margin: 10px 0 0; font-size: 11.5px; opacity: 0.75; min-height: 1em; }
+.nz-switch { position: relative; }
+.nz-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.nz-switch-track { position: relative; flex: 0 0 auto; width: 34px; height: 19px; border-radius: 999px; background: rgba(148, 178, 205, 0.3); box-shadow: inset 0 0 0 1px rgba(148, 178, 205, 0.25); transition: background 0.16s ease; }
+.nz-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: transform 0.16s ease; }
+.nz-switch input:checked + .nz-switch-track { background: #3fca8a; box-shadow: inset 0 0 0 1px rgba(63, 202, 138, 0.45); }
+.nz-switch input:checked + .nz-switch-track::after { transform: translateX(15px); }
+.nz-switch input:focus-visible + .nz-switch-track { outline: 2px solid #e3b04b; outline-offset: 2px; }
+.nz-switch-label { display: inline-flex; flex-direction: column; line-height: 1.35; }
+.nz-switch-label em { display: block; }
 
 /* ---------- quicknav mobile: jadi bottom bar, ga numpuk konten ---------- */
 @media (max-width: 1023px) {

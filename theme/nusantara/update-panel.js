@@ -73,7 +73,7 @@
             '<div class="nz-update-actions">' +
             '  <button type="button" class="nz-up-btn ghost" data-role="check">Cek update</button>' +
             '  <button type="button" class="nz-up-btn gold" data-role="run">Update tema</button>' +
-            '  <label class="nz-up-auto"><input type="checkbox" data-role="auto"> <span>Auto update tema</span><em>dicek tiap 30 menit lewat cron</em></label>' +
+            '  <label class="nz-up-auto nz-switch"><input type="checkbox" data-role="auto"><span class="nz-switch-track" aria-hidden="true"></span><span class="nz-switch-label">Auto update tema<em>dicek tiap 30 menit lewat cron</em></span></label>' +
             '</div>' +
             '<p class="nz-update-msg" data-role="msg"></p>';
         return box;
@@ -160,8 +160,8 @@
             '  <button type="button" class="nz-up-btn ghost" data-role="pupdate">Update panel</button>' +
             '  <button type="button" class="nz-up-btn ghost" data-role="nupdate">Update semua node</button>' +
             '  <button type="button" class="nz-up-btn gold" data-role="allupdate">Update semua</button>' +
-            '  <label class="nz-up-auto"><input type="checkbox" data-role="pauto"> <span>Auto update panel</span><em>semua software, tiap 30 menit</em></label>' +
-            '  <label class="nz-up-auto"><input type="checkbox" data-role="nauto"> <span>Auto update node</span><em>semua agent, tiap 30 menit</em></label>' +
+            '  <label class="nz-up-auto nz-switch"><input type="checkbox" data-role="pauto"><span class="nz-switch-track" aria-hidden="true"></span><span class="nz-switch-label">Auto update panel<em>semua software, tiap 30 menit</em></span></label>' +
+            '  <label class="nz-up-auto nz-switch"><input type="checkbox" data-role="nauto"><span class="nz-switch-track" aria-hidden="true"></span><span class="nz-switch-label">Auto update node<em>semua agent, tiap 30 menit</em></span></label>' +
             '</div>' +
             '<p class="nz-update-msg" data-role="msg"></p>';
         return box;
@@ -179,7 +179,7 @@
             complete: 'selesai',
             failed: 'gagal'
         };
-        return state ? (map[state] || state) : '—';
+        return state ? (map[state] || state) : 'normal';
     }
 
     function renderSystem(box, data) {
@@ -266,13 +266,24 @@
         document.querySelectorAll('.nz-update-card').forEach(function (n) { n.remove(); });
         mounted = false;
 
-        var sections = document.querySelectorAll('.fi-section, .fi-sc-section');
-        if (!sections.length) return;
+        var page = document.querySelector('.fi-page-content') || document.querySelector('main');
+        var sections = Array.prototype.filter.call(
+            (page || document).querySelectorAll('.fi-section, .fi-sc-section'),
+            function (n) { return !n.classList.contains('nz-update-card'); }
+        );
 
         var theme = themeCard();
         var system = systemCard();
-        sections[sections.length - 1].insertAdjacentElement('afterend', theme);
-        theme.insertAdjacentElement('afterend', system);
+
+        if (sections.length) {
+            var first = sections[0];
+            first.parentNode.insertBefore(theme, first);
+            first.parentNode.insertBefore(system, first);
+        } else {
+            var host = page || document.body;
+            host.insertBefore(system, host.firstChild);
+            host.insertBefore(theme, system);
+        }
 
         mounted = true;
         loadTheme(theme);
