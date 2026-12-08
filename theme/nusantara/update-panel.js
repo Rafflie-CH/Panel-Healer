@@ -9,7 +9,12 @@
     'use strict';
     if (window.__nzUpdatePanel) return;
     window.__nzUpdatePanel = true;
-    if (location.pathname !== '/admin/software-updates') return;
+
+    // panel admin itu SPA (Livewire): rute bisa berubah tanpa reload,
+    // jadi jangan return permanen di awal — cek rute tiap kali mount.
+    function isPage() {
+        return /^\/admin\/software-updates?\/?$/.test(location.pathname);
+    }
 
     var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
     var mounted = false;
@@ -59,7 +64,7 @@
         box.innerHTML =
             '<div class="nz-update-head">' +
             '  <div>' +
-            '    <h3>Tema Nusantara</h3>' +
+            '    <h3>Tema Nusantara <span class="nz-new-chip">fitur baru</span></h3>' +
             '    <p class="nz-update-sub">Tema ini nempel sebagai addon, jadi update panel ga bakal nimpa tampilan.</p>' +
             '  </div>' +
             '  <span class="nz-update-badge" data-role="badge">ngecek...</span>' +
@@ -143,7 +148,7 @@
         box.innerHTML =
             '<div class="nz-update-head">' +
             '  <div>' +
-            '    <h3>Panel &amp; Node</h3>' +
+            '    <h3>Panel &amp; Node <span class="nz-new-chip">fitur baru</span></h3>' +
             '    <p class="nz-update-sub">Update panel Reviactyl (semua software) dan semua node/agent, manual atau otomatis.</p>' +
             '  </div>' +
             '  <span class="nz-update-badge" data-role="badge">ngecek...</span>' +
@@ -296,14 +301,34 @@
         wireSystem(system, function () { loadTheme(theme); });
     }
 
-    function boot() {
+    function tick() {
+        if (!isPage()) {
+            if (document.querySelector('.nz-update-card')) {
+                document.querySelectorAll('.nz-update-card').forEach(function (n) { n.remove(); });
+                mounted = false;
+            }
+            return;
+        }
+        if (mounted && document.querySelector('.nz-update-card')) return;
+        mounted = false;
         mount();
+    }
+
+    function boot() {
+        tick();
         new MutationObserver(function () {
+            if (!isPage()) return;
             if (mounted && !document.querySelector('.nz-update-card')) mounted = false;
             if (!mounted) mount();
         }).observe(document.body, { childList: true, subtree: true });
-        setTimeout(mount, 1200);
-        setTimeout(mount, 3000);
+        try {
+            var _ps = history.pushState;
+            history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(tick, 60); return r; };
+        } catch (e) {}
+        window.addEventListener('popstate', function () { setTimeout(tick, 60); });
+        setTimeout(tick, 1200);
+        setTimeout(tick, 3000);
+        setInterval(tick, 1500);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

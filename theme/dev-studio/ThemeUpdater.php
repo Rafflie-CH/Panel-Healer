@@ -225,7 +225,9 @@ class ThemeUpdater
             if (File::isDirectory($studio)) {
                 $map = [
                     'dev-studio.blade.php' => resource_path('views/nusantara/dev-studio.blade.php'),
+                    'subdomain.blade.php' => resource_path('views/nusantara/subdomain.blade.php'),
                     'DevStudioController.php' => app_path('Http/Controllers/Nusantara/DevStudioController.php'),
+                    'SubdomainController.php' => app_path('Http/Controllers/Nusantara/SubdomainController.php'),
                     'ThemePrefsController.php' => app_path('Http/Controllers/Nusantara/ThemePrefsController.php'),
                     'ThemeUpdateController.php' => app_path('Http/Controllers/Nusantara/ThemeUpdateController.php'),
                     'ThemeUpdater.php' => app_path('Services/Nusantara/ThemeUpdater.php'),

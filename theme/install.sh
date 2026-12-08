@@ -8,7 +8,9 @@
 #    sudo bash install.sh --panel /path/panel # panel di lokasi lain
 #    sudo bash install.sh --no-reviactyl      # jangan sentuh base panel
 #    sudo bash install.sh --fresh             # panel belum ada: pasang Reviactyl dulu
-#    sudo bash install.sh --uninstall         # lepas tema (data panel aman)
+#    sudo bash install.sh --uninstall         # lepas tema aja (Reviactyl tetap)
+#    sudo bash install.sh --uninstall --reviactyl   # lepas tema + balik ke Pterodactyl murni
+#    sudo bash install.sh --with-extensions   # coba pasang ekstensi subdomain + proxy
 #    sudo bash install.sh --help              # bantuan
 # ============================================================================
 set -euo pipefail
@@ -22,7 +24,7 @@ BLADE=""
 DEST=""
 MARKER="themes/nusantara/nusantara.css"
 REVI_MARKER="themes/custom/aurora.css"
-V="21"
+V="22"
 REVI_RELEASE="https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz"
 REVI_INSTALLER="https://raw.githubusercontent.com/d-belli/reviactyl-installer/releases/latest/download/install.sh"
 CRON_FILE="/etc/cron.d/nusantara-theme"
@@ -31,6 +33,9 @@ SKIP_REVIACTYL=0
 FRESH_PANEL=0
 ASSUME_YES=0
 UNINSTALL=0
+UNINSTALL_BASE=0
+WITH_EXT=0
+EXT_FILES=()
 
 c_ok()   { printf '\033[32m  ok    %s\033[0m\n' "$1"; }
 c_info() { printf '\033[36m  ..    %s\033[0m\n' "$1"; }
@@ -53,7 +58,12 @@ usage() {
     --with-reviactyl   paksa refresh base Reviactyl walau sudah terdeteksi
     --no-reviactyl     jangan sentuh base panel (gagal kalau bukan Reviactyl)
     -y, --yes          jawab "ya" untuk semua konfirmasi
-    --uninstall        lepas tema (tema + hook + cron dibersihkan, data panel aman)
+    --uninstall        lepas tema aja (base Reviactyl tetap, data panel aman)
+    --uninstall --reviactyl
+                       lepas tema + cabut base Reviactyl, balik ke Pterodactyl murni
+                       (buat riset tampilan panel; database & .env di-backup dulu)
+    --with-extensions  coba pasang ekstensi subdomain manager + proxy manager
+    --extension FILE   pasang satu berkas ekstensi (.rext / .pteroext / .zip)
     -h, --help         tampilkan bantuan ini
 
   Butuh: root, PHP CLI, python3, curl, tar, composer (dipasang otomatis kalau belum ada).
@@ -68,11 +78,19 @@ while [[ $# -gt 0 ]]; do
     --fresh) FRESH_PANEL=1; shift ;;
     -y|--yes) ASSUME_YES=1; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
+    --reviactyl|--remove-reviactyl) UNINSTALL_BASE=1; shift ;;
+    --with-extensions) WITH_EXT=1; shift ;;
+    --extension) EXT_FILES+=("${2:?--extension butuh path berkas}"); shift 2 ;;
     -h|--help) usage; exit 0 ;;
     -*) c_err "opsi ga dikenal: $1"; usage; exit 1 ;;
     *) PANEL_DIR="$1"; shift ;;
   esac
 done
+
+if [[ "$UNINSTALL_BASE" -eq 1 && "$UNINSTALL" -eq 0 ]]; then
+  c_err "--reviactyl cuma buat cabut base: jalankan 'install.sh --uninstall --reviactyl'"
+  exit 1
+fi
 
 BLADE="$PANEL_DIR/resources/views/templates/wrapper.blade.php"
 BASE_ROUTES="$PANEL_DIR/routes/base.php"
@@ -126,6 +144,157 @@ ensure_composer() {
   return 1
 }
 
+# ------------------------------------------------------- ekstensi panel ---
+install_one_extension() {
+  local file="$1"
+  [[ -f "$file" ]] || { c_warn "ekstensi ga ketemu: $file"; return 1; }
+  c_info "pasang ekstensi: $(basename "$file")"
+  if (cd "$PANEL_DIR" && php artisan list 2>/dev/null | grep -q "extensions:install"); then
+    if (cd "$PANEL_DIR" && php artisan extensions:install "$file" --enable); then
+      c_ok "ekstensi kepasang: $(basename "$file")"
+    else
+      c_warn "ekstensi gagal dipasang: $(basename "$file") (cek versi panel)"
+      return 1
+    fi
+  elif (cd "$PANEL_DIR" && php artisan list 2>/dev/null | grep -q "p:extension:install"); then
+    if (cd "$PANEL_DIR" && php artisan p:extension:install "$file" --enable); then
+      c_ok "ekstensi kepasang: $(basename "$file")"
+    else
+      c_warn "ekstensi gagal dipasang: $(basename "$file")"
+      return 1
+    fi
+  else
+    c_warn "panel ini ga punya installer ekstensi (butuh Reviactyl .rext atau Pterodactyl v2)"
+    return 1
+  fi
+  chown -R "$(web_user):$(web_user)" "$PANEL_DIR/extensions" "$PANEL_DIR/public/assets/extensions" 2>/dev/null || true
+}
+
+install_extensions() {
+  c_head "6/7" "Ekstensi panel (subdomain & proxy)"
+  local dir="/root/nusantara-extensions"
+  mkdir -p "$dir"
+
+  local f
+  if [[ ${#EXT_FILES[@]} -gt 0 ]]; then
+    for f in "${EXT_FILES[@]}"; do install_one_extension "$f" || true; done
+  fi
+
+  if [[ "$WITH_EXT" -eq 0 ]]; then
+    c_info "lewati ekstensi otomatis (pakai --with-extensions kalau mau)"
+    return 0
+  fi
+
+  # Subdomain Manager — rilis resmi CCBlueX (MIT), format .pteroext (Pterodactyl v2).
+  local sub_url="${NUSANTARA_SUBDOMAIN_EXT_URL:-}"
+  if [[ -z "$sub_url" ]]; then
+    sub_url="$(curl -fsSL https://api.github.com/repos/CCBlueX/Pterodactyl-Extension-Subdomains/releases/latest 2>/dev/null \
+      | python3 -c 'import sys,json;d=json.load(sys.stdin);print(next((a["browser_download_url"] for a in d.get("assets",[]) if a["name"].endswith(".pteroext")),""))' 2>/dev/null || true)"
+  fi
+  if [[ -n "$sub_url" ]]; then
+    local sub_file="$dir/$(basename "$sub_url")"
+    c_info "unduh Subdomain Manager: $(basename "$sub_file")"
+    if curl -fsSL -o "$sub_file" "$sub_url"; then
+      install_one_extension "$sub_file" || {
+        c_warn "Subdomain Manager disimpan di $sub_file"
+        c_warn "Rilisan resminya .pteroext (Pterodactyl 2.0). Reviactyl v26 cuma nerima .rext,"
+        c_warn "jadi harus di-porting dulu: https://github.com/reviactyl/ExtensionPortingKit"
+      }
+    else
+      c_warn "gagal unduh Subdomain Manager"
+    fi
+  else
+    c_warn "URL Subdomain Manager ga kebaca (isi NUSANTARA_SUBDOMAIN_EXT_URL buat pakai rilis sendiri)"
+  fi
+
+  # Proxy Manager — belum ada rilis .rext gratis yang kompatibel. Kalau punya berkasnya,
+  # taruh di NUSANTARA_PROXY_EXT_URL atau pakai --extension /path/file.rext.
+  local proxy_url="${NUSANTARA_PROXY_EXT_URL:-}"
+  if [[ -n "$proxy_url" ]]; then
+    local proxy_file="$dir/$(basename "$proxy_url")"
+    c_info "unduh Proxy Manager: $(basename "$proxy_file")"
+    curl -fsSL -o "$proxy_file" "$proxy_url" && install_one_extension "$proxy_file" || c_warn "gagal pasang Proxy Manager"
+  else
+    c_warn "Proxy Manager: belum ada ekstensi .rext gratis buat Reviactyl."
+    c_warn "Kalau punya berkas .rext-nya: sudo bash install.sh --extension /path/proxy.rext"
+  fi
+}
+
+# ------------------------------------------------ balik ke Pterodactyl murni ---
+remove_reviactyl() {
+  c_head "7/7" "Cabut base Reviactyl — balik ke Pterodactyl murni"
+  echo "  Ini buat riset tampilan panel asli. Yang bakal dilakukan:"
+  echo "    - backup .env + composer.json + public/themes"
+  echo "    - unduh rilis Pterodactyl resmi, timpa file panel"
+  echo "    - buang folder khas Reviactyl (Filament, Designify, ekstensi, tema)"
+  echo "    - composer install, migrate, bersihkan cache"
+  echo "  Database TIDAK dihapus; tabel tambahan Reviactyl cuma ditinggal."
+  echo
+  if ! confirm "Yakin cabut Reviactyl dan balik ke Pterodactyl murni?"; then
+    c_err "Dibatalkan. Base panel ga disentuh."
+    return 0
+  fi
+  command -v curl >/dev/null || { c_err "curl belum ada"; return 1; }
+  command -v tar  >/dev/null || { c_err "tar belum ada"; return 1; }
+
+  local backup tmp
+  backup="/root/nusantara-pterodactyl-backup-$(date +%Y%m%d-%H%M%S)"
+  tmp="$(mktemp -d)"
+  mkdir -p "$backup"
+  [[ -f "$PANEL_DIR/.env" ]] && cp -a "$PANEL_DIR/.env" "$backup/.env"
+  [[ -f "$PANEL_DIR/composer.json" ]] && cp -a "$PANEL_DIR/composer.json" "$backup/composer.json"
+  [[ -d "$PANEL_DIR/public/themes" ]] && cp -a "$PANEL_DIR/public/themes" "$backup/themes"
+  c_ok "backup: $backup"
+
+  c_info "unduh rilis Pterodactyl resmi"
+  if ! curl -fsSL -o "$tmp/panel.tar.gz" "https://github.com/pterodactyl/panel/releases/latest/download/panel.tar.gz"; then
+    c_err "gagal unduh rilis Pterodactyl"; rm -rf "$tmp"; return 1
+  fi
+  mkdir -p "$tmp/panel" && tar -xzf "$tmp/panel.tar.gz" -C "$tmp/panel"
+
+  c_info "buang folder khas Reviactyl"
+  rm -rf "$PANEL_DIR/app/Filament" \
+         "$PANEL_DIR/app/Providers/Filament" \
+         "$PANEL_DIR/resources/views/filament" \
+         "$PANEL_DIR/resources/views/nusantara" \
+         "$PANEL_DIR/app/Http/Controllers/Nusantara" \
+         "$PANEL_DIR/app/Services/Nusantara" \
+         "$PANEL_DIR/app/Console/Commands/Nusantara" \
+         "$PANEL_DIR/routes/nusantara.php" \
+         "$PANEL_DIR/extensions" \
+         "$PANEL_DIR/public/assets/extensions" \
+         "$PANEL_DIR/public/themes/nusantara" \
+         "$PANEL_DIR/public/themes/custom/aurora.css"
+  [[ -f "$PANEL_DIR/routes/base.php.bak-nusantara" ]] && mv -f "$PANEL_DIR/routes/base.php.bak-nusantara" "$PANEL_DIR/routes/base.php"
+  [[ -f "$PANEL_DIR/app/Providers/Filament/AdminPanelProvider.php.bak-nusantara" ]] && rm -f "$PANEL_DIR/app/Providers/Filament/AdminPanelProvider.php.bak-nusantara"
+  [[ -f "$BLADE.bak-nusantara" ]] && mv -f "$BLADE.bak-nusantara" "$BLADE"
+
+  c_info "timpa file panel"
+  local item name
+  for item in "$tmp/panel"/*; do
+    name="$(basename "$item")"
+    case "$name" in
+      .env|storage|node_modules) continue ;;
+    esac
+    cp -a "$item" "$PANEL_DIR/"
+  done
+  [[ -f "$backup/.env" ]] && cp -a "$backup/.env" "$PANEL_DIR/.env"
+  mkdir -p "$PANEL_DIR/public/themes" "$PANEL_DIR/storage" "$PANEL_DIR/bootstrap/cache"
+  [[ -d "$backup/themes" ]] && cp -a "$backup/themes/." "$PANEL_DIR/public/themes/" 2>/dev/null || true
+
+  if ensure_composer; then
+    (cd "$PANEL_DIR" && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader) \
+      || c_warn "composer install gagal, jalanin manual"
+  fi
+  (cd "$PANEL_DIR" && php artisan migrate --force --no-interaction) || c_warn "migrasi gagal, cek manual"
+  (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
+  chown -R "$(web_user):$(web_user)" "$PANEL_DIR" 2>/dev/null || true
+  systemctl restart pteroq >/dev/null 2>&1 || true
+  rm -rf "$tmp"
+  c_ok "panel sekarang Pterodactyl murni. Backup: $backup"
+  c_warn "Kalau ada yang aneh, balikin file dari backup di atas."
+}
+
 # ---------------------------------------------------------------- uninstall ---
 if [[ "$UNINSTALL" -eq 1 ]]; then
   echo; echo "  NUSANTARA THEME v$V — lepas tema"; echo "  ------------------------------"
@@ -138,9 +307,28 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
   fi
   rm -f "$CRON_FILE" 2>/dev/null || true
   [[ -f "$PANEL_DIR/public/themes/custom/aurora.css" ]] && rm -f "$PANEL_DIR/public/themes/custom/aurora.css"
+
+  c_info "buang aset + addon Nusantara"
+  rm -rf "$DEST"
+  rm -rf "$PANEL_DIR/app/Http/Controllers/Nusantara" \
+         "$PANEL_DIR/app/Services/Nusantara" \
+         "$PANEL_DIR/app/Console/Commands/Nusantara" \
+         "$PANEL_DIR/resources/views/nusantara"
+  rm -f "$PANEL_DIR/routes/nusantara.php"
+  if [[ -f "$BASE_ROUTES" ]]; then
+    sed -i "\#routes/nusantara.php#d" "$BASE_ROUTES"
+  fi
+  c_ok "aset tema, Dev Studio, dan addon Nusantara dibuang"
+
   (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
   c_ok "selesai. Data panel, database, dan .env ga disentuh."
-  echo "  Folder aset tema bisa dibuang manual: $DEST"
+
+  if [[ "$UNINSTALL_BASE" -eq 1 ]]; then
+    remove_reviactyl
+  else
+    echo "  Base Reviactyl tetap kepasang. Mau balik ke Pterodactyl murni?"
+    echo "    sudo bash install.sh --uninstall --reviactyl"
+  fi
   exit 0
 fi
 
@@ -338,7 +526,8 @@ if [[ -f "$DEV_SRC/dev-studio.blade.php" ]]; then
            "$PANEL_DIR/app/Console/Commands/Nusantara"
 
   cp -a "$DEV_SRC/dev-studio.blade.php" "$PANEL_DIR/resources/views/nusantara/"
-  for f in DevStudioController.php ThemePrefsController.php ThemeUpdateController.php; do
+  [[ -f "$DEV_SRC/subdomain.blade.php" ]] && cp -a "$DEV_SRC/subdomain.blade.php" "$PANEL_DIR/resources/views/nusantara/"
+  for f in DevStudioController.php SubdomainController.php ThemePrefsController.php ThemeUpdateController.php; do
     [[ -f "$DEV_SRC/$f" ]] && cp -a "$DEV_SRC/$f" "$PANEL_DIR/app/Http/Controllers/Nusantara/"
   done
   [[ -f "$DEV_SRC/ThemeUpdater.php" ]] && cp -a "$DEV_SRC/ThemeUpdater.php" "$PANEL_DIR/app/Services/Nusantara/"
@@ -367,7 +556,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("[nusantara] routes/nusantara.php di-require dari routes/base.php")
 PY
   fi
-  c_ok "Dev Studio + update tema kepasang (route /dev-studio)"
+  c_ok "Dev Studio + update tema + subdomain manager kepasang (/dev-studio, /subdomain)"
 else
   c_warn "folder dev-studio ga ada, Dev Studio dilewati"
 fi
@@ -481,6 +670,9 @@ chown "$(web_user):$(web_user)" "$BLADE" 2>/dev/null || true
 c_info "bersihkan cache"
 (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
 c_ok "cache dibersihkan"
+
+# --- 7. ekstensi opsional ----------------------------------------------------
+install_extensions
 
 echo
 echo "  ============================================"

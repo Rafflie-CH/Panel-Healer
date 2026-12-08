@@ -12,8 +12,17 @@
     var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var PREF_DEFAULTS = { theme: null, glass: 2, accent: 'gold', customColor: '#E3B04B', density: 'normal', font: 'm', contrast: 'normal', focus: 'off', global: false };
 
+    function isAuthPage() {
+        return /^\/auth(\/|$)/.test(location.pathname);
+    }
+
+    function isAdminArea() {
+        return /^\/admin(\/|$)/.test(location.pathname);
+    }
+
     function isAdminUser() {
-        return !!(window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || !!document.querySelector('a[href^="/admin"]');
+        var u = window.PanelUser || {};
+        return u.root_admin === true || u.root_admin === 1 || u.root_admin === '1' || u.admin === true;
     }
 
     function storageKey(user) {
@@ -160,6 +169,7 @@
         eye: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
         tg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.9 4.3 18.6 20c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-4.9 9-8.1c.4-.4-.1-.6-.6-.2L6.1 13.1 1.3 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>',
         copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+        globe: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>',
         admin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>'
     };
 
@@ -172,6 +182,7 @@
             { id: 'ssh', label: 'Kunci SSH', k: '', icon: ICONS.key, run: function () { go('/account/ssh'); } },
             { id: 'activity', label: 'Aktivitas Akun', k: '', icon: ICONS.book, run: function () { go('/account/activity'); } },
             { id: 'dev', label: 'Dev Studio — editor + AI agent', k: '', icon: ICONS.code, run: function () { go('/dev-studio'); } },
+            { id: 'subdomain', label: 'Subdomain Manager', k: '', icon: ICONS.globe, run: function () { go('/subdomain'); } },
             { id: 'theme', label: 'Ganti tema terang / gelap', k: '', icon: ICONS.moon, run: toggleTheme },
             { id: 'appearance', label: 'Panel tampilan (glass, aksen, kepadatan)', k: '', icon: ICONS.sun, run: openAppearance },
             { id: 'focus', label: 'Mode fokus (sembunyikan chrome)', k: '', icon: ICONS.eye, run: toggleFocus },
@@ -185,7 +196,8 @@
             { id: 'copyurl', label: 'Salin URL halaman ini', k: '', icon: ICONS.copy, run: copyUrl },
             { id: 'reload', label: 'Muat ulang halaman', k: '', icon: ICONS.bolt, run: function () { location.reload(); } }
         ];
-        return list;
+        // user biasa ga boleh lihat perintah admin
+        return list.filter(function (c) { return c.id !== 'admin' || isAdminUser(); });
     }
 
     function go(path) {
@@ -422,7 +434,7 @@
 
     /* ---------------- tombol kembali ---------------- */
     function injectCrumbs() {
-        if (location.pathname === '/' || location.pathname === '/auth/login') return;
+        if (location.pathname === '/' || isAuthPage() || isAdminArea()) return;
         var col = document.querySelector('div.w-full.min-w-0.flex-1.overflow-y-auto');
         if (!col || col.querySelector('.nz-back-pill')) return;
         var a = document.createElement('a');
@@ -456,6 +468,7 @@
 
     /* ---------------- dev studio link ---------------- */
     function injectDevLink() {
+        if (!isAdminUser()) return;
         var sidebar = document.querySelector('div[class~="w-56.25"]');
         if (!sidebar || sidebar.querySelector('.nz-dev-link')) return;
         var host = sidebar.querySelector('div[class~="flex-1"]') || sidebar;
@@ -503,6 +516,11 @@
     }
 
     function injectQuickNav() {
+        if (isAuthPage()) {
+            var stale = document.querySelector('.nz-quicknav');
+            if (stale) stale.remove();
+            return;
+        }
         if (document.querySelector('.nz-quicknav')) { updateQuickNavActive(); return; }
         var path = location.pathname;
         var nav = document.createElement('nav');
@@ -521,35 +539,56 @@
         }
 
         var isHome = path === '/' || path === '';
-        var isAdmin = !!(window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || !!document.querySelector('a[href^="/admin"]');
+        var adminArea = isAdminArea();
 
-        var home = document.createElement('a');
-        home.className = 'nz-qn' + (isHome ? ' nz-qn-active' : '');
-        home.href = '/';
-        home.title = 'Dasbor';
-        home.setAttribute('aria-label', 'Dasbor');
-        home.innerHTML = QN.home + '<span>Dasbor</span>';
-        home.addEventListener('click', function () { setQnActive(home); });
-        nav.appendChild(home);
+        // di area admin cukup satu jalan balik ke panel klien, jangan numpuk
+        if (adminArea) {
+            var backPanel = document.createElement('a');
+            backPanel.className = 'nz-qn';
+            backPanel.href = '/';
+            backPanel.title = 'Kembali ke panel klien';
+            backPanel.setAttribute('aria-label', 'Kembali ke panel klien');
+            backPanel.innerHTML = QN.home + '<span>Panel klien</span>';
+            nav.appendChild(backPanel);
+        } else {
+            var home = document.createElement('a');
+            home.className = 'nz-qn' + (isHome ? ' nz-qn-active' : '');
+            home.href = '/';
+            home.title = 'Dasbor';
+            home.setAttribute('aria-label', 'Dasbor');
+            home.innerHTML = QN.home + '<span>Dasbor</span>';
+            home.addEventListener('click', function () { setQnActive(home); });
+            nav.appendChild(home);
 
-        var acct = document.createElement('a');
-        acct.className = 'nz-qn' + (path.indexOf('/account') === 0 ? ' nz-qn-active' : '');
-        acct.href = '/account';
-        acct.title = 'Akun';
-        acct.setAttribute('aria-label', 'Akun');
-        acct.innerHTML = QN.user + '<span>Akun</span>';
-        acct.addEventListener('click', function () { setQnActive(acct); });
-        nav.appendChild(acct);
+            var acct = document.createElement('a');
+            acct.className = 'nz-qn' + (path.indexOf('/account') === 0 ? ' nz-qn-active' : '');
+            acct.href = '/account';
+            acct.title = 'Akun';
+            acct.setAttribute('aria-label', 'Akun');
+            acct.innerHTML = QN.user + '<span>Akun</span>';
+            acct.addEventListener('click', function () { setQnActive(acct); });
+            nav.appendChild(acct);
 
-        if (isAdmin) {
-            var adm = document.createElement('a');
-            adm.className = 'nz-qn' + (path.indexOf('/admin') === 0 ? ' nz-qn-active' : '');
-            adm.href = '/admin';
-            adm.title = 'Panel Admin';
-            adm.setAttribute('aria-label', 'Panel Admin');
-            adm.innerHTML = ICONS.admin + '<span>Admin</span>';
-            adm.addEventListener('click', function () { setQnActive(adm); });
-            nav.appendChild(adm);
+            var sub = document.createElement('a');
+            sub.className = 'nz-qn' + (path.indexOf('/subdomain') === 0 ? ' nz-qn-active' : '');
+            sub.href = '/subdomain';
+            sub.title = 'Subdomain Manager';
+            sub.setAttribute('aria-label', 'Subdomain Manager');
+            sub.innerHTML = ICONS.globe + '<span>Subdomain</span>';
+            sub.addEventListener('click', function () { setQnActive(sub); });
+            nav.appendChild(sub);
+
+            // tombol admin cuma buat root admin beneran, bukan nebak dari DOM
+            if (isAdminUser()) {
+                var adm = document.createElement('a');
+                adm.className = 'nz-qn';
+                adm.href = '/admin';
+                adm.title = 'Panel Admin';
+                adm.setAttribute('aria-label', 'Panel Admin');
+                adm.innerHTML = ICONS.admin + '<span>Admin</span>';
+                adm.addEventListener('click', function () { setQnActive(adm); });
+                nav.appendChild(adm);
+            }
         }
 
         var look = document.createElement('button');
@@ -563,7 +602,14 @@
         updateQuickNavActive();
     }
 
+    function removeOwnChrome() {
+        ['.nz-quicknav', '.nz-fab', '.nz-top', '.nz-toast-stack'].forEach(function (sel) {
+            document.querySelectorAll(sel).forEach(function (n) { n.remove(); });
+        });
+    }
+
     function injectChrome() {
+        if (isAuthPage()) { removeOwnChrome(); return; }
         if (document.querySelector('.nz-fab')) return;
         var fab = document.createElement('button');
         fab.className = 'nz-fab';
@@ -628,6 +674,7 @@
 
     /* ---------------- boot ---------------- */
     function apply() {
+        if (isAuthPage()) { removeOwnChrome(); return; }
         injectCrumbs();
         injectDevLink();
         injectQuickNav();
@@ -653,17 +700,18 @@
     function boot() {
         applyPrefs();
         loadGlobalFromServer();
-        if (/^\/auth(\/|$)/.test(location.pathname)) return;
         injectChrome();
         apply();
         try {
             var _ps = history.pushState;
-            history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(updateQuickNavActive, 0); return r; };
+            history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(function () { injectChrome(); apply(); }, 0); return r; };
         } catch (e) {}
-        window.addEventListener('popstate', updateQuickNavActive);
+        window.addEventListener('popstate', function () { injectChrome(); apply(); });
         new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
         setTimeout(schedule, 800);
         setTimeout(schedule, 2400);
+        // panel ini SPA: rute bisa berubah tanpa reload, jadi cek ulang berkala
+        setInterval(function () { injectChrome(); apply(); }, 1500);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

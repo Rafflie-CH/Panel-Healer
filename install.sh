@@ -18,7 +18,10 @@ PANEL=""
 FLAGS=()
 # `bash -c "<script>" --flag` bikin flag nempel di $0, jadi diangkat ke argumen
 [[ "${0:-}" == --* ]] && set -- "$0" "$@"
-for arg in "$@"; do
+ARGS=("$@")
+i=0
+while [[ "$i" -lt "${#ARGS[@]}" ]]; do
+  arg="${ARGS[$i]}"
   case "$arg" in
     -h|--help)
       cat <<EOF
@@ -33,17 +36,26 @@ for arg in "$@"; do
   VPS masih kosong (belum ada panel sama sekali):
     sudo bash install.sh --fresh
 
-  Lepas tema:
+  Lepas tema (Reviactyl tetap):
     sudo bash install.sh --uninstall
+
+  Lepas tema + balik ke Pterodactyl murni (riset tampilan):
+    sudo bash install.sh --uninstall --reviactyl
+
+  Ekstensi subdomain / proxy:
+    sudo bash install.sh --with-extensions
+    sudo bash install.sh --extension /path/ekstensi.rext
 
   Opsi lain: --with-reviactyl, --no-reviactyl, -y
   Installer otomatis cek base panel; kalau belum Reviactyl, base-nya dipasang dulu.
 EOF
       exit 0 ;;
-    --panel|--dir) PANEL="${2:-}"; FLAGS+=("--panel" "$PANEL"); shift 2 || shift ;;
+    --panel|--dir) PANEL="${ARGS[$((i+1))]:-}"; FLAGS+=("--panel" "$PANEL"); i=$((i+2)); continue ;;
+    --extension) FLAGS+=("--extension" "${ARGS[$((i+1))]:-}"); i=$((i+2)); continue ;;
     -*) FLAGS+=("$arg") ;;
     *) PANEL="$arg" ;;
   esac
+  i=$((i+1))
 done
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd || echo /nonexistent)"

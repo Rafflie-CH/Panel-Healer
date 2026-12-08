@@ -50,7 +50,8 @@
     }
 
     function isAdminUser() {
-        return !!((window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || document.querySelector('a[href^="/admin"]'));
+        var u = window.PanelUser || {};
+        return u.root_admin === true || u.root_admin === 1 || u.root_admin === '1' || u.admin === true;
     }
 
     function ensureHeroAdmin() {
@@ -89,7 +90,7 @@
             '<div class="nz-hero-row">' +
             '<a class="nz-btn nz-btn-gold" href="' + TELEGRAM + '" target="_blank" rel="noopener noreferrer">Butuh bantuan? Telegram</a>' +
             '<a class="nz-btn nz-btn-ghost" href="/account">Pengaturan akun</a>' +
-            (((window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1)) || document.querySelector('a[href^="/admin"]')) ? '<a class="nz-btn nz-btn-ghost" href="/admin">Panel Admin</a>' : '') +
+            (isAdminUser() ? '<a class="nz-btn nz-btn-ghost" href="/admin">Panel Admin</a>' : '') +
             '</div>' +
             '<div class="nz-chips">' +
             '<span class="nz-chip"><i></i>Status panel <b>Online</b></span>' +

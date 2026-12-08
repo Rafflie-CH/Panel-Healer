@@ -888,7 +888,7 @@ bash <(curl -s https://raw.githubusercontent.com/Rafflie-CH/vps-tunelling/main/b
 
 ---
 
-## Tema Nusantara (v21)
+## Tema Nusantara (v22)
 
 Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bahasa Indonesia santai, dock ala VSCode, Dev Studio, dan update tema dari dalam panel. Installer-nya sekalian nyiapin base panel: kalau yang terpasang masih Pterodactyl biasa, Reviactyl dipasang dulu baru temanya.
 
@@ -909,7 +909,10 @@ Panel di lokasi lain, paksa refresh base, atau lepas tema:
 ```bash
 sudo bash install.sh --panel /path/panel
 sudo bash install.sh --with-reviactyl
-sudo bash install.sh --uninstall
+sudo bash install.sh --uninstall                 # lepas tema, Reviactyl tetap
+sudo bash install.sh --uninstall --reviactyl     # lepas tema + balik ke Pterodactyl murni
+sudo bash install.sh --with-extensions           # coba pasang ekstensi subdomain/proxy
+sudo bash install.sh --extension /path/file.rext # pasang satu ekstensi manual
 ```
 
 Butuh: root (sudo), PHP CLI 8.2+ (disarankan 8.3+), `curl`, `tar`, `python3`. Composer dipasang otomatis kalau belum ada.
@@ -919,7 +922,7 @@ Butuh: root (sudo), PHP CLI 8.2+ (disarankan 8.3+), `curl`, `tar`, `python3`. Co
 Semua langkah dicetak ke layar, jadi kelihatan sedang ngapain:
 
 1. **Cek sistem** — folder panel, `artisan`, `wrapper.blade.php`, PHP, `python3`. Kalau panel belum ada, installer nawarin pasang Reviactyl fresh dulu (`--fresh`).
-2. **Base Reviactyl** — kalau panel masih Pterodactyl biasa, installer otomatis: backup `.env` + `public/themes` + `composer.json` ke `/root/nusantara-reviactyl-backup-<tanggal>`, unduh rilis Reviactyl terbaru, timpa file panel, `composer install`, `migrate --seed`, rapikan permission, restart `pteroq`. Mau lewati langkah ini? pakai `--no-reviactyl` (installer berhenti kalau base-nya bukan Reviactyl).
+2. **Base Reviactyl** — kalau panel masih Pterodactyl biasa, installer otomatis: backup `.env` + `public/themes` + `composer.json` ke `/root/nusantara-reviactyl-backup-<tanggal>`, unduh rilis Reviactyl terbaru, timpa file panel, `composer install`, `migrate --force`, rapikan permission, restart `pteroq`. Mau lewati langkah ini? pakai `--no-reviactyl` (installer berhenti kalau base-nya bukan Reviactyl).
 3. **Aset tema** — `aurora.css` baseline (kalau belum ada), lalu seluruh aset ke `public/themes/nusantara/`.
 4. **Dev Studio** — controller, view, service updater tema, route `/dev-studio`, dan `routes/base.php` di-require otomatis.
 5. **Hook admin + cron** — `AdminPanelProvider.php` dikasih skin admin + kartu update tema & sistem, cron `/etc/cron.d/nusantara-theme` tiap 30 menit.
@@ -931,7 +934,8 @@ Di akhir installer ada ringkasan **Cara pakai** + lokasi file + perintah `--unin
 
 - Panel langsung bertema setelah hard-refresh (`Ctrl+Shift+R`).
 - Command palette `Ctrl+Shift+P`, panel tampilan `Ctrl+Shift+L`, daftar pintasan `Shift+/`.
-- **Dev Studio** di `/dev-studio` (admin): manajer berkas, konsol server, AI agent.
+- **Dev Studio** di `/dev-studio`: manajer berkas, konsol server, AI agent.
+- **Subdomain Manager** di `/subdomain`: user bikin subdomain server sendiri (record A + SRV Minecraft lewat Cloudflare). Admin isi domain dasar, Zone ID, IP tujuan, dan token Cloudflare sekali di halaman itu; token disimpan terenkripsi di `storage/app/nusantara-network.json`.
 - **Editor kode panel** dapat toolbar tambahan "Editor Nusantara" — jalan di Monaco (editor bawaan) maupun CodeMirror: cari/ganti regex, lompat baris, palet perintah, outline, duplikat/hapus/urut baris, transformasi teks, wrap, minimap, undo/redo, diff, salin semua, unduh.
 
 ### Update tema, panel, dan node
@@ -969,4 +973,5 @@ Tema aman dari update Reviactyl karena semuanya nempel sebagai aset (`public/the
 | Base panel bukan Reviactyl | Installer otomatis pasang; kalau gagal, cek `composer install` dan versi PHP |
 | Cron update ga jalan | Cek `/etc/cron.d/nusantara-theme` dan `/var/log/nusantara-update.log` |
 | Auto update panel/node ga jalan | Pastikan `systemctl status pteroq` aktif dan `php artisan nusantara:auto-update --all` bisa jalan manual |
-| Mau balik ke panel bersih | `sudo bash install.sh --uninstall` (wrapper dibalikin dari `.bak-nusantara`, data & database aman) |
+| Mau lepas tema aja | `sudo bash install.sh --uninstall` (wrapper dibalikin dari `.bak-nusantara`, data & database aman) |
+| Mau riset tampilan panel asli | `sudo bash install.sh --uninstall --reviactyl` (backup `.env`/`composer.json`/themes ke `/root/nusantara-pterodactyl-backup-*`, lalu Pterodactyl resmi dipasang; database ga dihapus) |

@@ -128,6 +128,31 @@ div[class~="rounded-ui"][class~="border"]:hover {
     box-shadow: 0 50px 120px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
 }
 
+/* dropdown / popover (menu profil, aksi tabel): jangan ikut transparan,
+   teksnya jadi susah dibaca kalau nembus konten di belakangnya */
+html.dark div.absolute[class~="rounded-ui"][class~="border"],
+html.dark [role="menu"],
+html.dark .fi-dropdown-panel,
+html.dark [data-dropdown-menu],
+html.dark #modal-portal > div > div,
+html.dark [role="dialog"] {
+    background: linear-gradient(160deg, rgba(17, 38, 59, 0.98), rgba(5, 16, 28, 0.99)) !important;
+    border-color: rgba(227, 176, 75, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    box-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+html:not(.dark) div.absolute[class~="rounded-ui"][class~="border"],
+html:not(.dark) [role="menu"],
+html:not(.dark) .fi-dropdown-panel,
+html:not(.dark) [data-dropdown-menu],
+html:not(.dark) #modal-portal > div > div,
+html:not(.dark) [role="dialog"] {
+    background: #fffdf8 !important;
+    border-color: rgba(180, 140, 60, 0.3) !important;
+    box-shadow: 0 24px 60px -30px rgba(70, 52, 20, 0.45) !important;
+}
+
 /* ---------- light glass ---------- */
 html:not(.dark) div[class~="rounded-ui"][class~="border"] {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 253, 247, 0.68)) !important;

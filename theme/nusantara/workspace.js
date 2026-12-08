@@ -14,16 +14,30 @@
         var m = s && s.src.match(/[?&]v=(\d+)/);
         return m ? m[1] : '18';
     })();
-    var isAdmin = !!(window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1));
-    var path = location.pathname;
-    var SKIP = /^\/auth(\/|$)/.test(path) || /^\/admin\/designify/.test(path) || !!document.querySelector('.ds-shell') || !!document.querySelector('.designify-editor');
-    if (SKIP) return;
+    function isAdmin() {
+        var u = window.PanelUser || {};
+        return u.root_admin === true || u.root_admin === 1 || u.root_admin === '1' || u.admin === true;
+    }
+    function path() { return location.pathname; }
+
+    // panel ini SPA, jadi halaman bisa ganti tanpa reload: jangan return permanen,
+    // cukup sembunyikan chrome tiap rute yang bukan tempatnya.
+    function hiddenHere() {
+        var p = path();
+        return /^\/auth(\/|$)/.test(p)
+            || /^\/admin(\/|$)/.test(p)
+            || /^\/dev-studio(\/|$)/.test(p)
+            || /^\/admin\/designify/.test(p)
+            || !!document.querySelector('.ds-shell')
+            || !!document.querySelector('.designify-editor');
+    }
 
     var ICONS = {
         dash: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.6 12 3l9 7.6"/><path d="M5 9.8V21h5.5v-6h3v6H19V9.8"/></svg>',
         server: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>',
         user: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.6 20c1.1-3.6 4-5.5 7.4-5.5s6.3 1.9 7.4 5.5"/></svg>',
         code: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>',
+        globe: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>',
         admin: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.4 3.1 7.6 7.5 9 4.4-1.4 7.5-4.6 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>',
         search: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
         look: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>',
@@ -38,15 +52,16 @@
             { id: 'dash', label: 'Dasbor', href: '/', icon: ICONS.dash },
             { id: 'servers', label: 'Server', href: '/', icon: ICONS.server, match: /^\/(server|servers)/ },
             { id: 'acct', label: 'Akun', href: '/account', icon: ICONS.user, match: /^\/account/ },
-            { id: 'dev', label: 'Dev Studio', href: '/dev-studio', icon: ICONS.code, match: /^\/dev-studio/ }
+            { id: 'dev', label: 'Dev Studio', href: '/dev-studio', icon: ICONS.code, match: /^\/dev-studio/ },
+            { id: 'sub', label: 'Subdomain', href: '/subdomain', icon: ICONS.globe, match: /^\/subdomain/ }
         ];
-        if (isAdmin) list.push({ id: 'admin', label: 'Admin', href: '/admin', icon: ICONS.admin, match: /^\/admin/ });
+        if (isAdmin()) list.push({ id: 'admin', label: 'Admin', href: '/admin', icon: ICONS.admin, match: /^\/admin/ });
         return list;
     }
 
     function isActive(it) {
-        if (it.match) return it.match.test(path);
-        return it.href === path;
+        if (it.match) return it.match.test(path());
+        return it.href === path();
     }
 
     /* ---------------- dock kiri ---------------- */
@@ -139,7 +154,8 @@
         return seg.charAt(0).toUpperCase() + seg.slice(1);
     }
     function buildTabs() {
-        if (document.querySelector('.nz-tabs') || path === '/' || /^\/server\//.test(path)) return;
+        // admin punya header sendiri — tab melayang di atas judul bikin dobel
+        if (document.querySelector('.nz-tabs') || path() === '/' || /^\/server\//.test(path()) || /^\/admin(\/|$)/.test(path())) return;
         var tabs = readTabs();
         tabs = tabs.filter(function (t) { return t.href !== path; });
         tabs.push({ href: path, label: titleFor(path) });
@@ -150,7 +166,7 @@
         bar.setAttribute('role', 'tablist');
         tabs.forEach(function (t) {
             var a = document.createElement('a');
-            a.className = 'nz-tab' + (t.href === path ? ' nz-tab-active' : '');
+            a.className = 'nz-tab' + (t.href === path() ? ' nz-tab-active' : '');
             a.href = t.href;
             a.setAttribute('role', 'tab');
             a.innerHTML = '<span>' + t.label + '</span>';
@@ -164,7 +180,7 @@
                 e.stopPropagation();
                 var left = readTabs().filter(function (o) { return o.href !== t.href; });
                 writeTabs(left);
-                if (t.href === path) location.href = left.length ? left[left.length - 1].href : '/';
+                if (t.href === path()) location.href = left.length ? left[left.length - 1].href : '/';
                 else { a.remove(); }
             });
             a.appendChild(x);
@@ -184,7 +200,7 @@
         info.className = 'nz-status-left';
         info.innerHTML =
             '<span class="nz-status-item">Nusantara v' + VERSION + '</span>' +
-            '<span class="nz-status-item nz-status-path">' + (path === '/' ? '/dasbor' : path) + '</span>' +
+            '<span class="nz-status-item nz-status-path">' + (path() === '/' ? '/dasbor' : path()) + '</span>' +
             '<span class="nz-status-item nz-status-dot"><i></i> panel nyala</span>';
         bar.appendChild(info);
 
@@ -255,11 +271,32 @@
         if (target) { e.preventDefault(); gPending = false; location.href = target; }
     });
 
-    function boot() {
+    function removeChrome() {
+        ['.nz-dock', '.nz-tabs', '.nz-statusbar'].forEach(function (sel) {
+            document.querySelectorAll(sel).forEach(function (n) { n.remove(); });
+        });
+        document.documentElement.classList.remove('nz-has-dock', 'nz-has-status');
+    }
+
+    function sync() {
+        if (hiddenHere()) { removeChrome(); return; }
         buildDock();
         buildTabs();
         buildStatus();
         animate();
+    }
+
+    function boot() {
+        sync();
+        window.addEventListener('popstate', function () { setTimeout(sync, 30); });
+        try {
+            var _ps = history.pushState;
+            history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(sync, 0); return r; };
+        } catch (e) {}
+        new MutationObserver(function () {
+            if (hiddenHere() && (document.querySelector('.nz-dock') || document.querySelector('.nz-tabs') || document.querySelector('.nz-statusbar'))) removeChrome();
+        }).observe(document.body, { childList: true, subtree: true });
+        setInterval(sync, 1500);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
