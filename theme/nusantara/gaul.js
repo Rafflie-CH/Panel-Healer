@@ -302,7 +302,13 @@
         'buat backup': 'bikin backup',
         'atur ulang ke default': 'balikin ke awal',
         'simpan perubahan': 'simpen perubahan',
-        'simpan': 'simpen'
+        'simpan': 'simpen',
+        'buat alert': 'bikin notif',
+        'lihat lebih banyak \u2192': 'liat semua \u2192',
+        'lihat lebih banyak': 'liat semua',
+        'total pengguna': 'total pengguna',
+        'server anda': 'server lu',
+        'aktivitas terkini': 'aktivitas terakhir'
     };
 
     /* frasa di dalam kalimat (cocok sebagian) */
@@ -479,7 +485,8 @@
             if (tre.test(out)) {
                 out = out.replace(tre, function (m) {
                     var to = TERMS[t][1];
-                    return m.charAt(0) === m.charAt(0).toUpperCase() ? to.charAt(0).toUpperCase() + to.slice(1) : to;
+                    var startSentence = m.charAt(0) === m.charAt(0).toUpperCase() && out.indexOf(m) === 0;
+                    return startSentence ? to.charAt(0).toUpperCase() + to.slice(1) : to;
                 });
             }
         }

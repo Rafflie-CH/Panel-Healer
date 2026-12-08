@@ -888,7 +888,7 @@ bash <(curl -s https://raw.githubusercontent.com/Rafflie-CH/vps-tunelling/main/b
 
 ---
 
-## Tema Nusantara (v19)
+## Tema Nusantara (v20)
 
 Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bahasa Indonesia santai, dock ala VSCode, Dev Studio, dan update tema dari dalam panel. Installer-nya sekalian nyiapin base panel: kalau yang terpasang masih Pterodactyl biasa, Reviactyl dipasang dulu baru temanya.
 

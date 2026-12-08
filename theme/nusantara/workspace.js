@@ -121,7 +121,22 @@
         };
         if (map[p]) return map[p];
         if (p.indexOf('/server/') === 0) return 'Server';
-        return p.replace(/^\//, '').split('/')[0] || 'Dasbor';
+
+        var adminMap = {
+            users: 'Pengguna', servers: 'Server', nodes: 'Node', nests: 'Nest',
+            mounts: 'Mount', locations: 'Lokasi', databases: 'Database', roles: 'Peran',
+            alerts: 'Notif', webhooks: 'Webhook', settings: 'Setelan',
+            'software-updates': 'Update panel', designify: 'Designify',
+            monitoring: 'Pemantauan', extensions: 'Ekstensi', activity: 'Aktivitas', api: 'API'
+        };
+        var parts = p.replace(/^\//, '').split('/');
+        if (parts[0] === 'admin' && parts[1]) {
+            var base = adminMap[parts[1]] || parts[1].charAt(0).toUpperCase() + parts[1].slice(1);
+            var tail = parts[2];
+            return tail === 'create' ? 'Bikin ' + base : (tail === 'edit' ? base + ' · Ubah' : base);
+        }
+        var seg = parts[0] || 'dasbor';
+        return seg.charAt(0).toUpperCase() + seg.slice(1);
     }
     function buildTabs() {
         if (document.querySelector('.nz-tabs') || path === '/' || /^\/server\//.test(path)) return;
