@@ -230,6 +230,7 @@ class ThemeUpdater
                     'ThemeUpdateController.php' => app_path('Http/Controllers/Nusantara/ThemeUpdateController.php'),
                     'ThemeUpdater.php' => app_path('Services/Nusantara/ThemeUpdater.php'),
                     'SystemUpdater.php' => app_path('Services/Nusantara/SystemUpdater.php'),
+                    'SetLocaleCommand.php' => app_path('Console/Commands/Nusantara/SetLocaleCommand.php'),
                     'nusantara-routes.php' => base_path('routes/nusantara.php'),
                 ];
                 foreach ($map as $name => $dest) {

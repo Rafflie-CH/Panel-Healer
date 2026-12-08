@@ -212,7 +212,50 @@
         'try again': 'coba lagi',
         'sign in to continue': 'masuk dulu buat lanjut',
         'enter your email': 'isi email lu',
-        'enter your password': 'isi sandi lu'
+        'enter your password': 'isi sandi lu',
+        'your servers': 'server lu',
+        'set category': 'atur kategori',
+        'show stats': 'liat statistik',
+        'retry': 'coba lagi',
+        'new database': 'bikin database',
+        'new user': 'tambah pengguna',
+        'create schedule': 'bikin jadwal',
+        'create server backup': 'bikin backup server',
+        'create allocation': 'tambah alokasi',
+        'create user': 'bikin pengguna',
+        'create server': 'bikin server',
+        'create new': 'bikin baru',
+        'new server': 'server baru',
+        'change server details': 'ubah detail server',
+        'debug information': 'info debug',
+        'sftp details': 'detail sftp',
+        'launch sftp': 'buka sftp',
+        'server address': 'alamat server',
+        'server timezone': 'timezone server',
+        'current time': 'waktu sekarang',
+        'reinstall server': 'reinstall server',
+        'reset to defaults': 'balikin ke awal',
+        'created': 'dibikin',
+        'uptime': 'udh nyala',
+        'any feedback?': 'ada masukan?',
+        'create issue': 'bikin laporan',
+        'active user locations': 'lokasi pengguna aktif',
+        'recent activity': 'aktivitas terakhir',
+        'view more \u2192': 'liat semua \u2192',
+        'already have an account? login': 'udah punya akun? masuk',
+        'up-to-date': 'paling baru',
+        'source': 'sumber',
+        'target': 'tujuan',
+        'read only': 'cuma bisa dibaca',
+        'user mountable': 'boleh di-mount pengguna',
+        'last delivery': 'terakhir dikirim',
+        'account details': 'detail akun',
+        'start server when installed': 'nyalain server habis dipasang',
+        'show on': 'tampil di',
+        'show again after': 'muncul lagi setelah',
+        'no databases': 'belum ada database',
+        'no servers': 'belum ada server',
+        'full access to every server and setting on the panel.': 'akses penuh ke semua server dan setelan panel.'
     };
 
     /* frasa di dalam kalimat (cocok sebagian) */
@@ -254,6 +297,68 @@
         ['automatic updates', 'update otomatis']
     ];
 
+    /* terjemahan resmi yang kaku -> istilah yang biasa dipakai orang */
+    var TERMS = [
+        ['jumlah total database yang boleh dibuat oleh pengguna untuk server ini', 'total database yang boleh dibikin buat server ini'],
+        ['jumlah total alokasi yang boleh dibuat oleh pengguna untuk server ini', 'total alokasi yang boleh dibikin buat server ini'],
+        ['jumlah total cadangan yang dapat dibuat untuk server ini', 'total backup yang boleh dibikin buat server ini'],
+        ['jumlah memori maksimum yang diperbolehkan untuk penampung ini. tetapkan 0 untuk tidak terbatas', 'memori maksimum buat container ini. isi 0 biar unlimited'],
+        ['setel 0 untuk menonaktifkan pertukaran, atau -1 untuk mengizinkan pertukaran tanpa batas', 'isi 0 buat matiin swap, atau -1 biar swap unlimited'],
+        ['setel 0 untuk mengizinkan penggunaan disk tanpa batas', 'isi 0 biar disk unlimited'],
+        ['tetapkan 0 tanpa batas cpu. inti virtual penuh adalah 100%', 'isi 0 biar cpu tanpa batas. 1 core penuh itu 100%'],
+        ['simpul tempat server ini akan dikerahkan', 'node tempat server ini bakal jalan'],
+        ['penjelasan singkat tentang server ini', 'deskripsi singkat server ini'],
+        ['lokasi pengguna aktif dalam 30 hari terakhir', 'lokasi pengguna aktif 30 hari terakhir'],
+        ['pelayan', 'server'],
+        ['simpul', 'node'],
+        ['ingatan', 'memori'],
+        ['menukar', 'swap'],
+        ['penampung', 'container'],
+        ['cadangan', 'backup'],
+        ['basis data', 'database'],
+        ['ruang disk', 'disk'],
+        ['inti virtual', 'core virtual'],
+        ['blokir io', 'io weight'],
+        ['penyematan cpu', 'cpu pinning'],
+        ['terkini', 'paling baru'],
+        ['catatan aktivitas', 'log aktivitas'],
+        ['pengaturan', 'setelan'],
+        ['tidak ada', 'ga ada'],
+        ['tidak pernah', 'belum pernah'],
+        ['tidak bisa', 'ga bisa'],
+        ['tidak boleh', 'ga boleh'],
+        ['diperbarui', 'diupdate'],
+        ['memperbarui', 'update'],
+        ['diperbolehkan', 'boleh'],
+        ['tak terbatas', 'unlimited'],
+        ['tanpa batas', 'unlimited'],
+        ['nonaktifkan', 'matiin'],
+        ['mengizinkan', 'ngizinin'],
+        ['memungkinkan', 'bikin bisa'],
+        ['pilih salah satu opsi', 'pilih satu']
+    ];
+
+    /* kalimat yang ada angkanya, dicocokin pakai pola */
+    var PATTERNS = [
+        [/^new users:\s*(\d+)$/i, 'pengguna baru: $1'],
+        [/^new servers:\s*(\d+)$/i, 'server baru: $1'],
+        [/^showing (\d+) to (\d+) of ([\d,.]+) results?$/i, 'nampilin $1-$2 dari $3'],
+        [/^([\d,.]+) results?$/i, '$1 hasil'],
+        [/^last run at:\s*(.+)$/i, 'terakhir jalan: $1'],
+        [/^(\d+) of (\d+) backups have been created for this server\.$/i, '$1 dari $2 backup udah dibikin buat server ini.'],
+        [/^you are currently using (\d+) of (\d+) allowed allocations for this server\.$/i, 'sekarang kepake $1 dari $2 alokasi buat server ini.'],
+        [/^reinstalling is not available because (.+)$/i, 'reinstall ga bisa karena $1'],
+        [/^use my timezone \((.+)\)$/i, 'pakai timezone gw ($1)'],
+        [/^it looks like you have no databases\.$/i, 'kayaknya lu belum punya database.'],
+        [/^it looks like you don't have any subusers\.$/i, 'kayaknya lu belum punya subuser.'],
+        [/^unable to connect to your server\. please try again\.$/i, 'ga bisa nyambung ke server lu. coba lagi.'],
+        [/^location of active users in the past (\d+) days\.$/i, 'lokasi pengguna aktif $1 hari terakhir.'],
+        [/^a unique name used to identify this nest\.$/i, 'nama unik buat nandain nest ini.'],
+        [/^(\d+) days? ago$/i, '$1 hari lalu'],
+        [/^(\d+) minutes? ago$/i, '$1 menit lalu'],
+        [/^(\d+) seconds? ago$/i, '$1 detik lalu']
+    ];
+
     var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, KBD: 1, SVG: 1, PATH: 1, IFRAME: 1, NOSCRIPT: 1 };
     var SKIP_SEL = '[data-nz-skip], .ds-shell, .CodeMirror, .cm-editor, .no-translate, [translate="no"]';
     var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
@@ -286,6 +391,21 @@
             var re = new RegExp('\\b' + PHRASES[i][0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
             if (re.test(out)) out = out.replace(re, PHRASES[i][1]);
         }
+
+        for (var p = 0; p < PATTERNS.length; p++) {
+            if (PATTERNS[p][0].test(out)) out = out.replace(PATTERNS[p][0], PATTERNS[p][1]);
+        }
+
+        for (var t = 0; t < TERMS.length; t++) {
+            var tre = new RegExp('\\b' + TERMS[t][0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+            if (tre.test(out)) {
+                out = out.replace(tre, function (m) {
+                    var to = TERMS[t][1];
+                    return m.charAt(0) === m.charAt(0).toUpperCase() ? to.charAt(0).toUpperCase() + to.slice(1) : to;
+                });
+            }
+        }
+
         return out === core ? raw : lead + out + tail;
     }
 

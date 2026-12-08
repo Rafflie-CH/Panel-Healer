@@ -653,6 +653,7 @@
     function boot() {
         applyPrefs();
         loadGlobalFromServer();
+        if (/^\/auth(\/|$)/.test(location.pathname)) return;
         injectChrome();
         apply();
         try {

@@ -9,10 +9,14 @@
     window.__nzWorkspace = true;
 
     var TG = 'https://t.me/rafzbotz';
-    var VERSION = '13';
+    var VERSION = (function () {
+        var s = document.querySelector('script[src*="workspace.js"]');
+        var m = s && s.src.match(/[?&]v=(\d+)/);
+        return m ? m[1] : '18';
+    })();
     var isAdmin = !!(window.PanelUser && (window.PanelUser.root_admin === true || window.PanelUser.root_admin === 1));
     var path = location.pathname;
-    var SKIP = path === '/auth/login' || /^\/admin\/designify/.test(path) || !!document.querySelector('.ds-shell') || !!document.querySelector('.designify-editor');
+    var SKIP = /^\/auth(\/|$)/.test(path) || /^\/admin\/designify/.test(path) || !!document.querySelector('.ds-shell') || !!document.querySelector('.designify-editor');
     if (SKIP) return;
 
     var ICONS = {

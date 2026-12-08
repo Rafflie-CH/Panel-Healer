@@ -66,6 +66,12 @@
         row.appendChild(a);
     }
 
+    function themeVersion() {
+        var s = document.querySelector('script[src*="nusantara.js"]');
+        var m = s && s.src.match(/[?&]v=(\d+)/);
+        return m ? m[1] : '18';
+    }
+
     function injectHero() {
         if (location.pathname !== '/') return;
         var col = document.querySelector(contentCol);
@@ -77,7 +83,7 @@
         hero.id = 'nz-hero';
         hero.innerHTML =
             '<p class="nz-eyebrow">Panel Nusantara · RafzHost</p>' +
-            '<h2>Hai, <em class="nz-name">Sobat RafzHost</em> \u{1F44B}</h2>' +
+            '<h2>Hai, <em class="nz-name">Sobat RafzHost</em></h2>' +
             '<p>Atur server, pantau resource, dan beresin akun dari satu tempat. Tema Nusantara bikinan Indonesia ' +
             'biar panel makin rapi dan enak dipakai.</p>' +
             '<div class="nz-hero-row">' +
@@ -89,7 +95,7 @@
             '<span class="nz-chip"><i></i>Status panel <b>Online</b></span>' +
             (serverCount > 0 ? '<span class="nz-chip">Server terdaftar <b class="nz-servers">' + serverCount + '</b></span>' : '') +
             '<span class="nz-chip">Waktu Indonesia Barat <b class="nz-clock">' + wibTime() + '</b></span>' +
-            '<span class="nz-chip">Tema <b>Nusantara v1.0</b></span>' +
+            '<span class="nz-chip">Tema <b>Nusantara v' + themeVersion() + '</b></span>' +
             '</div>';
 
         col.insertBefore(hero, col.firstElementChild);

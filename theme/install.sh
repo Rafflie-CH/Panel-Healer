@@ -22,7 +22,7 @@ BLADE=""
 DEST=""
 MARKER="themes/nusantara/nusantara.css"
 REVI_MARKER="themes/custom/aurora.css"
-V="17"
+V="18"
 REVI_RELEASE="https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz"
 REVI_INSTALLER="https://raw.githubusercontent.com/d-belli/reviactyl-installer/releases/latest/download/install.sh"
 CRON_FILE="/etc/cron.d/nusantara-theme"
@@ -217,7 +217,7 @@ install_reviactyl() {
   fi
 
   c_info "migrasi database"
-  (cd "$PANEL_DIR" && php artisan migrate --seed --force --no-interaction) || c_warn "migrasi gagal, cek manual"
+  (cd "$PANEL_DIR" && php artisan migrate --force --no-interaction) || c_warn "migrasi gagal, cek manual"
 
   c_info "rapikan permission ($(web_user):$(web_user))"
   chown -R "$(web_user):$(web_user)" "$PANEL_DIR" 2>/dev/null || true
@@ -343,6 +343,7 @@ if [[ -f "$DEV_SRC/dev-studio.blade.php" ]]; then
   done
   [[ -f "$DEV_SRC/ThemeUpdater.php" ]] && cp -a "$DEV_SRC/ThemeUpdater.php" "$PANEL_DIR/app/Services/Nusantara/"
   [[ -f "$DEV_SRC/SystemUpdater.php" ]] && cp -a "$DEV_SRC/SystemUpdater.php" "$PANEL_DIR/app/Services/Nusantara/"
+  [[ -f "$DEV_SRC/SetLocaleCommand.php" ]] && cp -a "$DEV_SRC/SetLocaleCommand.php" "$PANEL_DIR/app/Console/Commands/Nusantara/"
   [[ -f "$DEV_SRC/AutoUpdateThemeCommand.php" ]] && cp -a "$DEV_SRC/AutoUpdateThemeCommand.php" "$PANEL_DIR/app/Console/Commands/Nusantara/"
   [[ -f "$DEV_SRC/nusantara-routes.php" ]] && cp -a "$DEV_SRC/nusantara-routes.php" "$PANEL_DIR/routes/nusantara.php"
 
@@ -386,9 +387,24 @@ patch_admin_provider() {
 }
 if [[ -f "$SRC/tools/patch-admin-hook.py" ]]; then
   patch_admin_provider
-  c_ok "aset admin (Designify, bahasa, update tema) kepasang"
+  if grep -qF '/themes/nusantara/admin.css' "$PANEL_DIR/app/Providers/Filament/AdminPanelProvider.php" 2>/dev/null; then
+    c_ok "aset admin (Designify, bahasa, update tema) kepasang"
+  else
+    c_warn "hook admin belum nempel, cek app/Providers/Filament/AdminPanelProvider.php"
+  fi
 else
   c_warn "tools/patch-admin-*.py ga ada, hook admin dilewati"
+fi
+
+# --- 5b. bahasa panel --------------------------------------------------------
+if [[ -d "$PANEL_DIR/lang/id" ]]; then
+  if (cd "$PANEL_DIR" && HOME=/tmp XDG_CONFIG_HOME=/tmp/psysh php artisan nusantara:bahasa id >/dev/null 2>&1); then
+    c_ok "bahasa panel diset ke Indonesia (semua akun + .env)"
+  else
+    c_warn "set bahasa otomatis gagal, jalanin manual: php artisan nusantara:bahasa id"
+  fi
+else
+  c_warn "lang/id ga ada di panel, bahasa panel dibiarin apa adanya"
 fi
 
 if [[ -d /etc/cron.d && -w /etc/cron.d ]]; then
