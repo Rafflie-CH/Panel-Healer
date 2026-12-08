@@ -22,7 +22,7 @@ BLADE=""
 DEST=""
 MARKER="themes/nusantara/nusantara.css"
 REVI_MARKER="themes/custom/aurora.css"
-V="15"
+V="16"
 REVI_RELEASE="https://github.com/reviactyl/panel/releases/latest/download/panel.tar.gz"
 REVI_INSTALLER="https://raw.githubusercontent.com/d-belli/reviactyl-installer/releases/latest/download/install.sh"
 CRON_FILE="/etc/cron.d/nusantara-theme"
@@ -342,6 +342,7 @@ if [[ -f "$DEV_SRC/dev-studio.blade.php" ]]; then
     [[ -f "$DEV_SRC/$f" ]] && cp -a "$DEV_SRC/$f" "$PANEL_DIR/app/Http/Controllers/Nusantara/"
   done
   [[ -f "$DEV_SRC/ThemeUpdater.php" ]] && cp -a "$DEV_SRC/ThemeUpdater.php" "$PANEL_DIR/app/Services/Nusantara/"
+  [[ -f "$DEV_SRC/SystemUpdater.php" ]] && cp -a "$DEV_SRC/SystemUpdater.php" "$PANEL_DIR/app/Services/Nusantara/"
   [[ -f "$DEV_SRC/AutoUpdateThemeCommand.php" ]] && cp -a "$DEV_SRC/AutoUpdateThemeCommand.php" "$PANEL_DIR/app/Console/Commands/Nusantara/"
   [[ -f "$DEV_SRC/nusantara-routes.php" ]] && cp -a "$DEV_SRC/nusantara-routes.php" "$PANEL_DIR/routes/nusantara.php"
 
@@ -478,7 +479,10 @@ cat <<EOF
     4. Editor kode panel (Monaco/CodeMirror) dapat toolbar "Editor Nusantara"
        dari file mana pun di file manager.
     5. Update tema: Admin > Software Update > kartu "Tema Nusantara",
-       atau otomatis tiap 30 menit lewat cron.
+       tombol "Update tema" (manual) atau saklar "Auto update tema".
+    6. Update panel + semua node: kartu "Panel & Node" di halaman yang sama,
+       tombol "Update panel", "Update semua node", "Update semua", atau
+       saklar auto update-nya (jalan tiap 30 menit lewat cron).
 
   Lokasi hasil:
     tema        : $DEST
@@ -489,7 +493,9 @@ cat <<EOF
   Perintah lain:
     sudo bash install.sh          pasang ulang / update aset (aman, idempoten)
     sudo bash install.sh --uninstall   lepas tema, data panel aman
-    php artisan nusantara:auto-update  update tema manual dari terminal
+    php artisan nusantara:auto-update  update sesuai saklar di admin
+    php artisan nusantara:auto-update --all   tema + panel + semua node
+    php artisan nusantara:auto-update --theme|--panel|--agents  pilih sendiri
 
   Kalau panel blank setelah pasang: cek permission storage/bootstrap/cache,
   lalu jalankan ulang installer ini. Update Reviactyl bisa nimpa wrapper —

@@ -16,3 +16,7 @@ Route::post('/nusantara/prefs', [ThemePrefsController::class, 'save'])->name('nu
 Route::get('/nusantara/theme/status', [ThemeUpdateController::class, 'status'])->name('nusantara.theme.status');
 Route::post('/nusantara/theme/update', [ThemeUpdateController::class, 'update'])->name('nusantara.theme.update');
 Route::post('/nusantara/theme/auto', [ThemeUpdateController::class, 'auto'])->name('nusantara.theme.auto');
+
+Route::get('/nusantara/system/status', [ThemeUpdateController::class, 'systemStatus'])->name('nusantara.system.status');
+Route::post('/nusantara/system/update', [ThemeUpdateController::class, 'systemUpdate'])->name('nusantara.system.update');
+Route::post('/nusantara/system/auto', [ThemeUpdateController::class, 'systemAuto'])->name('nusantara.system.auto');

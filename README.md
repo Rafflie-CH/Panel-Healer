@@ -888,7 +888,7 @@ bash <(curl -s https://raw.githubusercontent.com/Rafflie-CH/vps-tunelling/main/b
 
 ---
 
-## Tema Nusantara (v15)
+## Tema Nusantara (v16)
 
 Tema panel Pterodactyl/Reviactyl bergaya Nusantara: gelap-navy + emas, kaca, bahasa Indonesia santai, dock ala VSCode, Dev Studio, dan update tema dari dalam panel. Installer-nya sekalian nyiapin base panel: kalau yang terpasang masih Pterodactyl biasa, Reviactyl dipasang dulu baru temanya.
 
@@ -922,7 +922,7 @@ Semua langkah dicetak ke layar, jadi kelihatan sedang ngapain:
 2. **Base Reviactyl** — kalau panel masih Pterodactyl biasa, installer otomatis: backup `.env` + `public/themes` + `composer.json` ke `/root/nusantara-reviactyl-backup-<tanggal>`, unduh rilis Reviactyl terbaru, timpa file panel, `composer install`, `migrate --seed`, rapikan permission, restart `pteroq`. Mau lewati langkah ini? pakai `--no-reviactyl` (installer berhenti kalau base-nya bukan Reviactyl).
 3. **Aset tema** — `aurora.css` baseline (kalau belum ada), lalu seluruh aset ke `public/themes/nusantara/`.
 4. **Dev Studio** — controller, view, service updater tema, route `/dev-studio`, dan `routes/base.php` di-require otomatis.
-5. **Hook admin + cron** — `AdminPanelProvider.php` dikasih skin admin + kartu update tema, cron `/etc/cron.d/nusantara-theme` tiap 30 menit.
+5. **Hook admin + cron** — `AdminPanelProvider.php` dikasih skin admin + kartu update tema & sistem, cron `/etc/cron.d/nusantara-theme` tiap 30 menit.
 6. **Wrapper + cache** — tag CSS/JS disisipkan ke `wrapper.blade.php` (backup `.bak-nusantara`), versi aset dinaikin, cache view/route/config dibersihkan.
 
 Di akhir installer ada ringkasan **Cara pakai** + lokasi file + perintah `--uninstall` dan `nusantara:auto-update`.
@@ -934,11 +934,29 @@ Di akhir installer ada ringkasan **Cara pakai** + lokasi file + perintah `--unin
 - **Dev Studio** di `/dev-studio` (admin): manajer berkas, konsol server, AI agent.
 - **Editor kode panel** dapat toolbar tambahan "Editor Nusantara" — jalan di Monaco (editor bawaan) maupun CodeMirror: cari/ganti regex, lompat baris, palet perintah, outline, duplikat/hapus/urut baris, transformasi teks, wrap, minimap, undo/redo, diff, salin semua, unduh.
 
-### Update tema
+### Update tema, panel, dan node
 
-- **Dari panel**: Admin > Software Update ada kartu "Tema Nusantara" dengan tombol cek + update, plus saklar auto update khusus admin.
-- **Dari terminal**: `sudo bash install.sh` (idempoten) atau `php artisan nusantara:auto-update`.
-- Cron tiap 30 menit nulis log ke `/var/log/nusantara-update.log`.
+Semua tombolnya ada di satu tempat: **Admin > Software Update** (`/admin/software-updates`), di dua kartu tambahan dari tema.
+
+**Kartu "Tema Nusantara"** — tombol `Cek update`, tombol `Update tema`, dan saklar `Auto update tema` (cek tiap 30 menit lewat cron).
+
+**Kartu "Panel & Node"** — update semua software panel Reviactyl dan semua node/agent (Wings):
+
+| Yang mau diupdate | Tombol / saklar |
+|---|---|
+| Panel Reviactyl (semua software) | tombol `Update panel` atau saklar `Auto update panel` |
+| Semua node/agent | tombol `Update semua node` atau saklar `Auto update node` |
+| Ketiganya sekaligus | tombol `Update semua` |
+
+Dari terminal:
+
+```bash
+php artisan nusantara:auto-update          # ngikut saklar yang nyala di admin
+php artisan nusantara:auto-update --all    # tema + panel + semua node
+php artisan nusantara:auto-update --theme --panel --agents
+```
+
+Update panel dan node jalan lewat job bawaan Reviactyl (`UpdatePanelJob` / `UpdateAgentJob`), jadi statusnya kelihatan juga di halaman Software Update. Butuh `pteroq` aktif (`systemctl status pteroq`). Cron tiap 30 menit nulis log ke `/var/log/nusantara-update.log`.
 
 Tema aman dari update Reviactyl karena semuanya nempel sebagai aset (`public/themes/nusantara`) + hook. Kalau update Reviactyl nimpa wrapper/provider, tinggal jalanin installer lagi atau pakai tombol update tema.
 
@@ -950,4 +968,5 @@ Tema aman dari update Reviactyl karena semuanya nempel sebagai aset (`public/the
 | Tema ga muncul | Pastikan `wrapper.blade.php` punya tag `/themes/nusantara/nusantara.css`; jalankan installer lagi |
 | Base panel bukan Reviactyl | Installer otomatis pasang; kalau gagal, cek `composer install` dan versi PHP |
 | Cron update ga jalan | Cek `/etc/cron.d/nusantara-theme` dan `/var/log/nusantara-update.log` |
+| Auto update panel/node ga jalan | Pastikan `systemctl status pteroq` aktif dan `php artisan nusantara:auto-update --all` bisa jalan manual |
 | Mau balik ke panel bersih | `sudo bash install.sh --uninstall` (wrapper dibalikin dari `.bak-nusantara`, data & database aman) |

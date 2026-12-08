@@ -101,5 +101,9 @@ Bisa juga lewat environment: `NZ_AUTO_REVIACTYL=1`, `NUSANTARA_REPO`, `NUSANTARA
   (installer sudah ngerjain otomatis).
 - Update tema dari panel: Admin > Software Update > kartu "Tema Nusantara", atau
   `php artisan nusantara:auto-update`, atau cron tiap 30 menit.
+- Update panel (semua software) dan semua node/agent: kartu "Panel & Node" di
+  halaman Software Update — tombol `Update panel`, `Update semua node`, `Update semua`,
+  plus saklar auto update-nya. Manual: `php artisan nusantara:auto-update --all`.
+  Update panel/node pakai job bawaan Reviactyl, jadi `pteroq` harus aktif.
 - Kalau update Reviactyl nimpa wrapper/provider, jalankan installer lagi (idempoten).
 - Panel blank setelah install: `php artisan view:clear`, cek permission `storage/` dan `bootstrap/cache/`.
