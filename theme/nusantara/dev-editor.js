@@ -1204,13 +1204,25 @@
         }
     }, true);
 
-    var mo = new MutationObserver(function () {
-        if (!S.adapter) scan();
-    });
-    try {
-        mo.observe(document.documentElement, { childList: true, subtree: true });
-    } catch (e) { /* diem */ }
+    // Editor cuma ada di /server/<id>/files. Dulu observer-nya nempel di
+    // documentElement dan nyala di SEMUA halaman + interval 900ms, jadi
+    // tiap panel apa pun ikut kerja terus. Sekarang cuma di rute yang perlu.
+    function editorRoute() {
+        return /\/server\/[^/]+\/files/.test(location.pathname);
+    }
+    var lastEditorPath = location.pathname;
+    window.setInterval(function () {
+        if (location.pathname === lastEditorPath) return;
+        lastEditorPath = location.pathname;
+        if (editorRoute()) { setTimeout(scan, 200); setTimeout(scan, 900); }
+        else if (S.adapter) scan();
+    }, 800);
 
-    setTimeout(scan, 400);
-    setInterval(scan, 900);
+    if (editorRoute()) {
+        var mo = new MutationObserver(function () {
+            if (!S.adapter) scan();
+        });
+        try { mo.observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { /* diem */ }
+        setTimeout(scan, 400);
+    }
 })();

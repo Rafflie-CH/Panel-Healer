@@ -159,9 +159,12 @@
     function buildTabs() {
         // admin punya header sendiri — tab melayang di atas judul bikin dobel
         if (document.querySelector('.nz-tabs') || path() === '/' || /^\/server\//.test(path()) || /^\/admin(\/|$)/.test(path())) return;
+        // dulu di sini pakai `path` (fungsi), bukan `path()` — akibatnya
+        // titleFor() nerima fungsi dan tab bar + status bar ga pernah kebikin.
+        var here = path();
         var tabs = readTabs();
-        tabs = tabs.filter(function (t) { return t.href !== path; });
-        tabs.push({ href: path, label: titleFor(path) });
+        tabs = tabs.filter(function (t) { return t.href !== here; });
+        tabs.push({ href: here, label: titleFor(here) });
         writeTabs(tabs);
 
         var bar = document.createElement('div');
@@ -169,7 +172,7 @@
         bar.setAttribute('role', 'tablist');
         tabs.forEach(function (t) {
             var a = document.createElement('a');
-            a.className = 'nz-tab' + (t.href === path() ? ' nz-tab-active' : '');
+            a.className = 'nz-tab' + (t.href === here ? ' nz-tab-active' : '');
             a.href = t.href;
             a.setAttribute('role', 'tab');
             a.innerHTML = '<span>' + t.label + '</span>';
@@ -183,7 +186,7 @@
                 e.stopPropagation();
                 var left = readTabs().filter(function (o) { return o.href !== t.href; });
                 writeTabs(left);
-                if (t.href === path()) location.href = left.length ? left[left.length - 1].href : '/';
+                if (t.href === here) location.href = left.length ? left[left.length - 1].href : '/';
                 else { a.remove(); }
             });
             a.appendChild(x);
@@ -283,10 +286,10 @@
 
     function sync() {
         if (hiddenHere()) { removeChrome(); return; }
-        buildDock();
-        buildTabs();
-        buildStatus();
-        animate();
+        // satu bagian error jangan sampai bikin bagian lain ga kepasang
+        [buildDock, buildTabs, buildStatus, animate].forEach(function (fn) {
+            try { fn(); } catch (e) { /* diem, lanjut bagian berikutnya */ }
+        });
     }
 
     function boot() {
@@ -296,10 +299,18 @@
             var _ps = history.pushState;
             history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(sync, 0); return r; };
         } catch (e) {}
-        new MutationObserver(function () {
-            if (hiddenHere() && (document.querySelector('.nz-dock') || document.querySelector('.nz-tabs') || document.querySelector('.nz-statusbar'))) removeChrome();
-        }).observe(document.body, { childList: true, subtree: true });
-        setInterval(sync, 1500);
+
+        // Dulu: MutationObserver di seluruh body + setInterval 1.5s. Dua-duanya
+        // bikin DOM diperiksa terus padahal yang perlu dijaga cuma rute.
+        var lastPath = location.pathname;
+        function routeTick() {
+            if (location.pathname === lastPath) return;
+            lastPath = location.pathname;
+            // tunggu konten SPA selesai render dulu
+            setTimeout(sync, 30);
+            setTimeout(sync, 600);
+        }
+        window.setInterval(routeTick, 700);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

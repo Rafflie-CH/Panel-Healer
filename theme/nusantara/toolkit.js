@@ -447,24 +447,36 @@
 
     /* ---------------- copy address chips ---------------- */
     var IP_RE = /\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}):(\d{2,5})\b/;
+    var chipPath = null;
+    var chipPass = 0;
     function injectCopyChips() {
+        // dulu ini jalan tiap mutasi DOM dan nyisir semua p/span/div di halaman.
+        // sekarang: maksimal 2 kali per halaman (render awal + setelah data masuk).
+        if (chipPath !== location.pathname) { chipPath = location.pathname; chipPass = 0; }
+        if (chipPass >= 2) return;
+        chipPass++;
         var col = document.querySelector('div.w-full.min-w-0.flex-1.overflow-y-auto');
         if (!col) return;
-        col.querySelectorAll('p, span, div').forEach(function (el) {
-            if (el.children.length || !el.textContent || el.dataset.nzIp) return;
+        var nodes = col.querySelectorAll('p, span, div');
+        var max = Math.min(nodes.length, 1200);
+        for (var i = 0; i < max; i++) {
+            var el = nodes[i];
+            if (el.children.length || !el.textContent || el.dataset.nzIp) continue;
             var m = el.textContent.match(IP_RE);
-            if (!m) return;
+            if (!m) continue;
             el.dataset.nzIp = '1';
             var btn = document.createElement('button');
             btn.className = 'nz-copy';
             btn.type = 'button';
             btn.innerHTML = ICONS.copy + ' salin';
-            btn.addEventListener('click', function (e) {
-                e.preventDefault(); e.stopPropagation();
-                navigator.clipboard.writeText(m[0]).then(function () { toast('Alamat disalin: <b>' + m[0] + '</b>'); });
-            });
+            btn.addEventListener('click', (function (addr) {
+                return function (e) {
+                    e.preventDefault(); e.stopPropagation();
+                    navigator.clipboard.writeText(addr).then(function () { toast('Alamat disalin: <b>' + addr + '</b>'); });
+                };
+            })(m[0]));
             el.appendChild(btn);
-        });
+        }
     }
 
     /* ---------------- dev studio link ---------------- */
@@ -708,11 +720,22 @@
             history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(function () { injectChrome(); apply(); }, 0); return r; };
         } catch (e) {}
         window.addEventListener('popstate', function () { injectChrome(); apply(); });
-        new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+
+        // Tidak ada lagi MutationObserver + interval 1.5s. Keduanya memanggil
+        // apply() (yang nyisir DOM) terus-menerus dan itu sumber utama CPU
+        // tinggi. Cukup bandingkan path — murah banget.
+        var lastPath = location.pathname;
+        function routeTick() {
+            if (location.pathname === lastPath) return;
+            lastPath = location.pathname;
+            injectChrome(); apply();
+            window.setTimeout(apply, 600);
+            window.setTimeout(apply, 1800);
+        }
+        window.setInterval(routeTick, 700);
+
         setTimeout(schedule, 800);
         setTimeout(schedule, 2400);
-        // panel ini SPA: rute bisa berubah tanpa reload, jadi cek ulang berkala
-        setInterval(function () { injectChrome(); apply(); }, 1500);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

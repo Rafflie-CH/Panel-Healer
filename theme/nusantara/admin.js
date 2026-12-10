@@ -102,7 +102,17 @@
 
     function boot() {
         apply();
-        new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+        // Cukup pantau rute admin (SPA Filament). Observer di seluruh body dulu
+        // manggil apply() (yang nyisir teks + innerText semua kartu) terus-menerus.
+        var lastPath = location.pathname;
+        function routeTick() {
+            if (location.pathname === lastPath) return;
+            lastPath = location.pathname;
+            schedule();
+            setTimeout(schedule, 700);
+        }
+        window.setInterval(routeTick, 700);
+        document.addEventListener('livewire:navigated', function () { setTimeout(schedule, 60); });
         setTimeout(schedule, 900);
         setTimeout(schedule, 2600);
     }

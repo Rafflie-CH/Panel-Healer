@@ -457,7 +457,32 @@
         return true;
     }
 
+    // Aturan regex dulu dibikin ulang tiap teks (new RegExp di dalam loop) — di
+    // halaman penuh itu ribuan objek regex per render. Sekarang dibikin sekali.
+    var PHRASE_RES = null;
+    var TERM_RES = null;
+    function compileRules() {
+        if (PHRASE_RES) return;
+        PHRASE_RES = PHRASES.map(function (p) {
+            return [new RegExp('\\b' + p[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), p[1]];
+        });
+        TERM_RES = TERMS.map(function (t) {
+            return [new RegExp('\\b' + t[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), t[1]];
+        });
+    }
+
+    var TEXT_CACHE = new Map();
     function mapText(value) {
+        compileRules();
+        var hit = TEXT_CACHE.get(value);
+        if (hit !== undefined) return hit;
+        var out = mapTextRaw(value);
+        if (TEXT_CACHE.size > 5000) TEXT_CACHE.clear();
+        TEXT_CACHE.set(value, out);
+        return out;
+    }
+
+    function mapTextRaw(value) {
         var raw = value;
         var lead = (raw.match(/^\s*/) || [''])[0];
         var tail = (raw.match(/\s*$/) || [''])[0];
@@ -473,20 +498,18 @@
         }
 
         var out = core;
-        for (var i = 0; i < PHRASES.length; i++) {
-            var re = new RegExp('\\b' + PHRASES[i][0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-            if (re.test(out)) out = out.replace(re, PHRASES[i][1]);
+        for (var i = 0; i < PHRASE_RES.length; i++) {
+            if (PHRASE_RES[i][0].test(out)) out = out.replace(PHRASE_RES[i][0], PHRASE_RES[i][1]);
         }
 
         for (var p = 0; p < PATTERNS.length; p++) {
             if (PATTERNS[p][0].test(out)) out = out.replace(PATTERNS[p][0], PATTERNS[p][1]);
         }
 
-        for (var t = 0; t < TERMS.length; t++) {
-            var tre = new RegExp('\\b' + TERMS[t][0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
-            if (tre.test(out)) {
-                out = out.replace(tre, function (m) {
-                    var to = TERMS[t][1];
+        for (var t = 0; t < TERM_RES.length; t++) {
+            var to = TERM_RES[t][1];
+            if (TERM_RES[t][0].test(out)) {
+                out = out.replace(TERM_RES[t][0], function (m) {
                     var startSentence = m.charAt(0) === m.charAt(0).toUpperCase() && out.indexOf(m) === 0;
                     return startSentence ? to.charAt(0).toUpperCase() + to.slice(1) : to;
                 });
@@ -552,12 +575,15 @@
         walk(document.body);
         setTimeout(fixTitles, 600);
         setTimeout(fixTitles, 2000);
+        // Dulu tiap mutasi menerjemahkan ULANG seluruh body. Sekarang cuma
+        // bagian yang benar-benar baru ditambahkan, jadi kerjanya jauh lebih kecil.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 var r = records[i];
-                if (r.type === 'childList' && r.addedNodes.length) {
-                    schedule(r.target);
-                    return;
+                if (r.type !== 'childList' || !r.addedNodes.length) continue;
+                for (var j = 0; j < r.addedNodes.length; j++) {
+                    var n = r.addedNodes[j];
+                    if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.tagName)) schedule(n);
                 }
             }
         }).observe(document.body, { childList: true, subtree: true });

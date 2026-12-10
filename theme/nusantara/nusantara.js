@@ -202,7 +202,12 @@
     }
 
     /* ---------------- remove Reviactyl traces ---------------- */
-    function scrubReviactyl() {
+    var scrubPath = null;
+    function scrubReviactyl(force) {
+        // dulu fungsi ini jalan tiap ada mutasi DOM (ribuan kali) — sekarang
+        // cukup sekali per halaman, itu yang bikin CPU aman.
+        if (!force && scrubPath === location.pathname) return;
+        scrubPath = location.pathname;
         var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         var node;
         while ((node = walker.nextNode())) {
@@ -220,23 +225,32 @@
     }
 
     /* ---------------- solidify profile/account dropdown ---------------- */
-    function solidifyPopovers() {
-        var needles = ['Keluar', 'Profil', 'Pengaturan akun', 'Akun'];
-        document.querySelectorAll('div, nav, section').forEach(function (el) {
-            var style = window.getComputedStyle(el);
-            if (style.position !== 'absolute' && style.position !== 'fixed') return;
-            var z = parseInt(style.zIndex, 10);
-            if (isNaN(z) || z < 40) return;
-            var txt = (el.innerText || '').slice(0, 200);
-            var match = needles.some(function (n) { return txt.indexOf(n) !== -1; });
-            if (!match) return;
+    // Versi lama: scan SEMUA div/nav/section + getComputedStyle. Di dasbor yang
+    // penuh kartu itu jadi ribuan pembacaan layout per ketukan DOM dan bikin
+    // CPU mentok. Sekarang cari menu lewat link Keluar/Logout lalu naik ke
+    // kontainer menu-nya: cuma beberapa elemen.
+    var LOGOUT_SEL = 'a[href*="logout"], a[href*="Logout"], form[action*="logout"] a, form[action*="logout"] button';
+    function solidifyOne(start) {
+        var el = start;
+        for (var up = 0; up < 6 && el; up++) {
+            el = el.parentElement;
+            if (!el || el === document.body) return;
+            var cs = window.getComputedStyle(el);
+            if (cs.position !== 'absolute' && cs.position !== 'fixed') continue;
+            if (el.dataset.nzSolid === '1') return;
+            el.dataset.nzSolid = '1';
             el.style.background = 'linear-gradient(160deg, rgba(17, 38, 59, 0.99), rgba(5, 16, 28, 1))';
             el.style.backdropFilter = 'none';
             el.style.webkitBackdropFilter = 'none';
             el.style.border = '1px solid rgba(227, 176, 75, 0.24)';
             el.style.boxShadow = '0 30px 70px -32px rgba(0, 0, 0, 0.95)';
             el.style.opacity = '1';
-        });
+            return;
+        }
+    }
+    function solidifyPopovers() {
+        var links = document.querySelectorAll(LOGOUT_SEL);
+        for (var i = 0; i < links.length; i++) solidifyOne(links[i]);
     }
 
     /* ---------------- boot & keep in sync with the SPA ---------------- */
@@ -262,18 +276,33 @@
     }
 
     function boot() {
+        scrubReviactyl(true);
         apply();
         setupProgress();
         setupReveal();
         setTimeout(setupReveal, 1200);
 
-        var obs = new MutationObserver(function () {
+        // Panel ini SPA, jadi yang perlu dipantau cuma rute — bukan seluruh DOM.
+        // MutationObserver di body dulu kepanggil terus dan tiap panggilan
+        // menjalankan scan berat, makanya CPU bisa 100% dari awal buka halaman.
+        var routeNow = location.pathname;
+        function routeChanged() {
+            if (location.pathname === routeNow) return;
+            routeNow = location.pathname;
             schedule();
-        });
-        obs.observe(document.body, { childList: true, subtree: true });
+            window.setTimeout(schedule, 500);
+            window.setTimeout(function () { scrubReviactyl(true); schedule(); }, 1600);
+        }
+        window.addEventListener('popstate', routeChanged);
+        window.setInterval(routeChanged, 700);
+
+        // menu profil bisa dibuka kapan aja: rapikan pas diklik, bukan terus-terusan
+        document.addEventListener('click', function () {
+            window.setTimeout(solidifyPopovers, 80);
+        }, true);
+
         window.setTimeout(schedule, 600);
         window.setTimeout(schedule, 2000);
-        window.setInterval(brandTitle, 1500);
     }
 
     if (document.readyState === 'loading') {

@@ -317,19 +317,22 @@
 
     function boot() {
         tick();
-        new MutationObserver(function () {
-            if (!isPage()) return;
-            if (mounted && !document.querySelector('.nz-update-card')) mounted = false;
-            if (!mounted) mount();
-        }).observe(document.body, { childList: true, subtree: true });
         try {
             var _ps = history.pushState;
             history.pushState = function () { var r = _ps.apply(this, arguments); setTimeout(tick, 60); return r; };
         } catch (e) {}
         window.addEventListener('popstate', function () { setTimeout(tick, 60); });
+        // Hanya cek rute. Observer body + interval 1.5s bikin halaman admin
+        // terus dipindai padahal kartu cuma perlu dipasang sekali.
+        var lastPath = location.pathname;
+        window.setInterval(function () {
+            if (location.pathname === lastPath) return;
+            lastPath = location.pathname;
+            tick();
+            window.setTimeout(tick, 700);
+        }, 700);
         setTimeout(tick, 1200);
         setTimeout(tick, 3000);
-        setInterval(tick, 1500);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
