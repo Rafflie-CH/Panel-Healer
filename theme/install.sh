@@ -305,6 +305,10 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
     sed -i "\#$MARKER#d; \#$REVI_MARKER#d; \#themes/nusantara/gaul.js#d; \#themes/nusantara/workspace.js#d; \#themes/nusantara/update-panel.js#d; \#themes/nusantara/dev-editor#d; \#themes/nusantara/toolkit#d; \#themes/nusantara/glass.css#d" "$BLADE"
     c_ok "baris tema dibuang dari wrapper"
   fi
+  # backup wrapper bisa saja dibuat saat tema sudah nempel: buang sisa barisnya
+  if [[ -f "$BLADE" ]]; then
+    sed -i "\#themes/nusantara/#d; \#themes/custom/aurora.css#d" "$BLADE"
+  fi
   rm -f "$CRON_FILE" 2>/dev/null || true
   [[ -f "$PANEL_DIR/public/themes/custom/aurora.css" ]] && rm -f "$PANEL_DIR/public/themes/custom/aurora.css"
 
@@ -315,10 +319,49 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
          "$PANEL_DIR/app/Console/Commands/Nusantara" \
          "$PANEL_DIR/resources/views/nusantara"
   rm -f "$PANEL_DIR/routes/nusantara.php"
+  # baris require bisa `routes/nusantara.php` atau `nusantara.php`
   if [[ -f "$BASE_ROUTES" ]]; then
-    sed -i "\#routes/nusantara.php#d" "$BASE_ROUTES"
+    sed -i "\#nusantara\.php#d" "$BASE_ROUTES"
+  fi
+
+  # brand admin (logo, font, warna, hook aset) dibalikin ke bawaan panel
+  PROV="$PANEL_DIR/app/Providers/Filament/AdminPanelProvider.php"
+  if [[ -f "$PROV.bak-nusantara" ]]; then
+    cp -a "$PROV.bak-nusantara" "$PROV"
+    c_ok "brand admin dibalikin dari backup"
+  elif [[ -f "$PROV" ]] && grep -qF "/themes/nusantara/admin.css" "$PROV"; then
+    python3 - "$PROV" <<'PY'
+import io, sys
+p = sys.argv[1]
+lines = io.open(p, encoding="utf-8").read().split("\n")
+out, i = [], 0
+while i < len(lines):
+    if "PanelsRenderHook::HEAD_END" in lines[i] and i > 0 and lines[i-1].strip() == "->renderHook(":
+        out.pop(); i += 1
+        while i < len(lines) and lines[i].rstrip() != "            )":
+            i += 1
+        i += 1
+        continue
+    out.append(lines[i]); i += 1
+s = "\n".join(out)
+s = s.replace("->brandLogo(fn () => config('app.logo', '/themes/nusantara/logo.svg'))", "->brandLogo(config('app.logo', '/reviactyl/logo.png'))")
+s = s.replace("->favicon(fn () => config('app.icon') ?? '/themes/nusantara/icon.svg')", "->favicon(fn () => config('app.icon') ?? '/favicons/favicon.ico')")
+s = s.replace("->font('Plus Jakarta Sans')", "->font('Poppins')")
+s = s.replace("'primary' => Color::hex('#E3B04B'),", "'primary' => Color::Blue,")
+io.open(p, "w", encoding="utf-8").write(s)
+print("[admin] brand + hook dibalikin ke bawaan")
+PY
   fi
   c_ok "aset tema, Dev Studio, dan addon Nusantara dibuang"
+
+  # logo/ikon panel yang masih nunjuk ke aset tema -> balikin ke bawaan
+  if command -v php >/dev/null && [[ -f "$PANEL_DIR/artisan" ]]; then
+    if (cd "$PANEL_DIR" && php artisan tinker --execute='$map = ["settings::app:logo" => "/reviactyl/logo.png", "settings::app:icon" => "/reviactyl/icon.png"]; foreach ($map as $k => $v) { \Illuminate\Support\Facades\DB::table("settings")->where("key", $k)->where("value", "like", "%/themes/nusantara/%")->update(["value" => $v]); }' >/dev/null 2>&1); then
+      c_ok "logo/ikon panel dibalikin ke bawaan"
+    else
+      c_warn "logo panel masih nunjuk ke tema: ganti manual di admin (Designify)"
+    fi
+  fi
 
   (cd "$PANEL_DIR" && php artisan view:clear >/dev/null 2>&1 || true; php artisan route:clear >/dev/null 2>&1 || true; php artisan config:clear >/dev/null 2>&1 || true)
   c_ok "selesai. Data panel, database, dan .env ga disentuh."
